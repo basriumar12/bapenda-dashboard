@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIPENDA PRO - Dashboard Pendapatan Daerah</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js untuk Grafik Interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Awesome untuk Ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+
+    /* Efek Kartu Modern & Depth */
+    .card-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    /* Glass Header */
+    .glass-header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Gradien Kartu KPI Halus */
+    .kpi-card-blue { background: linear-gradient(145deg, #ffffff 65%, #eff6ff 100%); }
+    .kpi-card-emerald { background: linear-gradient(145deg, #ffffff 65%, #ecfdf5 100%); }
+    .kpi-card-amber { background: linear-gradient(145deg, #ffffff 65%, #fffbeb 100%); }
+    .kpi-card-purple { background: linear-gradient(145deg, #ffffff 65%, #faf5ff 100%); }
+
+    /* Tabel Eksekutif */
+    .exec-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #f8fafc;
+      letter-spacing: 0.04em;
+    }
+    .exec-table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    .exec-table tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    /* Custom Scrollbar Halus */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
+
+    /* Animasi Masuk */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== SCREEN 0: HALAMAN LOGIN ==================== -->
+  <div id="login-screen" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-800/40 animate-fade-in">
+
+      <!-- Panel Kiri: Branding & Informasi Sistem -->
+      <div class="lg:col-span-5 bg-gradient-to-b from-blue-600 via-blue-700 to-slate-900 text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -left-12 -bottom-12 w-56 h-56 bg-cyan-400/10 rounded-full blur-2xl"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-7">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white text-xl shadow-lg">
+              <i class="fa-solid fa-landmark"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-xl tracking-wide">SIPENDA <span class="text-cyan-300">PRO</span></h1>
+              <p class="text-[11px] text-blue-100">Sistem Informasi Pendapatan Daerah</p>
+            </div>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold leading-snug mb-3">
+            Kendali Realisasi, Target & Potensi PAD Terpadu
+          </h2>
+          <p class="text-xs text-blue-100 leading-relaxed mb-6">
+            Platform pemantauan dan pelaporan penerimaan Pajak Daerah, Retribusi OPD, Hasil Kekayaan Dipisahkan, serta Basis Data Wajib Pajak sesuai regulasi UU HKPD.
+          </p>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center gap-3 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/10">
+              <i class="fa-solid fa-shield-halved text-cyan-300"></i>
+              <span>Hak Akses Berjenjang (Super Admin, Admin, Samsat & OPD)</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/10">
+              <i class="fa-solid fa-chart-line text-emerald-300"></i>
+              <span>Monitoring Kepatuhan PKB & Target APBD Real-Time</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-6 mt-6 border-t border-white/15 flex items-center justify-between text-[11px] text-blue-200">
+          <span>Badan Pendapatan Daerah</span>
+          <span class="font-semibold text-white">v2.5 • UU HKPD</span>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Form Login -->
+      <div class="lg:col-span-7 p-6 sm:p-9 bg-white flex flex-col justify-center">
+        <div class="mb-5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold mb-2">
+            <i class="fa-solid fa-lock text-[10px]"></i> Portal Otentikasi Terpadu
+          </span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Masuk ke Aplikasi</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Masukkan kredensial dan pilih hak akses sesuai tugas Anda.</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Username / NIP</label>
+              <div class="relative">
+                <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                <input type="text" id="login-username" value="super.admin" placeholder="Masukkan username / NIP" required
+                  class="w-full pl-9 pr-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi / Password</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                <input type="password" id="login-password" value="123456" placeholder="Masukkan kata sandi" required
+                  class="w-full pl-9 pr-10 py-2.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs p-0.5">
+                  <i id="eye-icon" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilihan Hak Akses / Peran di bawah Password -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hak Akses / Peran Pengguna</label>
+            <div class="relative">
+              <i class="fa-solid fa-user-shield absolute left-3.5 top-3 text-blue-600 text-xs"></i>
+              <select id="login-role" onchange="handleLoginRoleChange()"
+                class="w-full pl-9 pr-3 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                <option value="super_admin">Super Admin (Akses Penuh + Manajemen User)</option>
+                <option value="admin">Admin (Semua Fitur Kecuali Menu User)</option>
+                <option value="user_samsat">User Samsat (Khusus Fitur PKB & BBNKB)</option>
+                <option value="user_opd">User OPD Pengampu Retribusi (Khusus Retribusi OPD)</option>
+                <option value="pimpinan">Pimpinan / Eksekutif (Monitoring Read-Only)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pilihan Nama OPD (Muncul otomatis jika Hak Akses = User OPD Pengampu Retribusi) -->
+          <div id="login-opd-selector-box" class="hidden bg-cyan-50/90 border border-cyan-200 rounded-xl p-3">
+            <label class="block text-[11px] font-bold text-cyan-900 mb-1">Pilih Nama OPD Pengampu Retribusi *</label>
+            <select id="login-opd-name" onchange="syncOpdCredentialOnLogin()"
+              class="w-full bg-white text-xs font-semibold text-slate-800 border border-cyan-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-0.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun Anggaran</label>
+              <select id="login-ta" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="2026" selected>TA 2026 (Berjalan)</option>
+                <option value="2025">TA 2025 (Audited)</option>
+                <option value="2024">TA 2024 (Arsip)</option>
+              </select>
+            </div>
+            <div class="flex items-end pb-1.5">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                <input type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500">
+                <span>Ingat sesi login</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold text-xs py-3 rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Masuk Sekarang</span>
+          </button>
+        </form>
+
+        <!-- Akun Demo Cepat -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Akun Demo Cepat (Klik untuk mengisi):
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="fillDemoAccount('super.admin', '123456', 'super_admin')" class="p-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-left transition">
+              <p class="text-[11px] font-bold text-purple-800">Super Admin</p>
+              <p class="text-[10px] text-purple-600 truncate font-mono">super.admin</p>
+            </button>
+            <button type="button" onclick="fillDemoAccount('admin.bapenda', '123456', 'admin')" class="p-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition">
+              <p class="text-[11px] font-bold text-indigo-800">Admin</p>
+              <p class="text-[10px] text-indigo-600 truncate font-mono">admin.bapenda</p>
+            </button>
+            <button type="button" onclick="fillDemoAccount('op.samsat01', '123456', 'user_samsat')" class="p-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition">
+              <p class="text-[11px] font-bold text-emerald-800">User Samsat</p>
+              <p class="text-[10px] text-emerald-600 truncate font-mono">op.samsat01</p>
+            </button>
+            <button type="button" onclick="fillDemoAccount('opd.dinkes', '123456', 'user_opd', 'Dinas Kesehatan / RSUD Provinsi')" class="p-2 rounded-xl border border-cyan-200 bg-cyan-50/70 hover:bg-cyan-100 text-left transition">
+              <p class="text-[11px] font-bold text-cyan-800">User OPD</p>
+              <p class="text-[10px] text-cyan-600 truncate font-mono">opd.dinkes</p>
+            </button>
+          </div>
+          <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="login-opd-quick-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 1: MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden flex h-screen overflow-hidden relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 flex flex-col shrink-0 shadow-2xl transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out">
+      <!-- Brand Logo -->
+      <div class="p-5 border-b border-slate-800/90 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-600/20">
+            <i class="fa-solid fa-landmark"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-white text-base tracking-wide">SIPENDA <span class="text-blue-400">PRO</span></h1>
+            <p class="text-[11px] text-slate-400">Dashboard Pendapatan Daerah</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 text-sm">
+        <!-- 1. Dashboard -->
+        <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-blue-600 text-white font-medium transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Dashboard Utama</span>
+        </button>
+
+        <!-- 2. Menu Pajak Daerah (Accordion) -->
+        <div id="menu-group-pajak">
+          <button onclick="toggleSubmenu('submenu-pajak')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-blue-400"></i>
+              <span>Pajak Daerah</span>
+            </div>
+            <i id="icon-submenu-pajak" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+          </button>
+          <div id="submenu-pajak" class="hidden pl-7 pr-2 py-1 space-y-1">
+            <button onclick="navigate('pajak', 'PKB')" id="nav-pajak-PKB" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Pajak Kendaraan Bermotor</button>
+            <button onclick="navigate('pajak', 'BBNKB')" id="nav-pajak-BBNKB" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Bea Balik Nama (BBNKB)</button>
+            <button onclick="navigate('pajak', 'PBBKB')" id="nav-pajak-PBBKB" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Pajak Bahan Bakar (PBBKB)</button>
+            <button onclick="navigate('pajak', 'PAP')" id="nav-pajak-PAP" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Pajak Air Permukaan</button>
+            <button onclick="navigate('pajak', 'ROKOK')" id="nav-pajak-ROKOK" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Pajak Rokok</button>
+            <button onclick="navigate('pajak', 'OPSEN_MBLB')" id="nav-pajak-OPSEN_MBLB" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Opsen MBLB</button>
+          </div>
+        </div>
+
+        <!-- 3. Retribusi Daerah (Accordion) -->
+        <div id="menu-group-retribusi">
+          <button onclick="toggleSubmenu('submenu-retribusi')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-hand-holding-dollar w-5 text-center text-emerald-400"></i>
+              <span>Retribusi Daerah</span>
+            </div>
+            <i id="icon-submenu-retribusi" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+          </button>
+          <div id="submenu-retribusi" class="hidden pl-7 pr-2 py-1 space-y-1">
+            <button onclick="navigate('retribusi', 'JASA_UMUM')" id="nav-retribusi-JASA_UMUM" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Jasa Umum</button>
+            <button onclick="navigate('retribusi', 'JASA_USAHA')" id="nav-retribusi-JASA_USAHA" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Jasa Usaha</button>
+            <button onclick="navigate('retribusi', 'PERIZINAN')" id="nav-retribusi-PERIZINAN" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800/80 transition">• Perizinan Tertentu</button>
+            <button onclick="navigate('opd_retribusi')" id="nav-opd_retribusi" class="sub-item w-full text-left px-3 py-2 rounded-lg text-xs text-cyan-300 hover:text-white hover:bg-slate-800/80 transition font-medium">• Data OPD Pengampu Retribusi</button>
+          </div>
+        </div>
+
+        <!-- 4. Kekayaan Dipisahkan -->
+        <button onclick="navigate('kekayaan', 'KEKAYAAN_DIPISAHKAN')" id="nav-kekayaan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <i class="fa-solid fa-building-columns w-5 text-center text-amber-400"></i>
+          <span class="text-left leading-tight">Hasil Kekayaan Dipisahkan</span>
+        </button>
+
+        <!-- 4B. Data Perusahaan -->
+        <button onclick="navigate('perusahaan')" id="nav-perusahaan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <i class="fa-solid fa-industry w-5 text-center text-cyan-400"></i>
+          <span class="text-left leading-tight">Data Perusahaan</span>
+        </button>
+
+        <!-- 5. Lain-lain PAD yang Sah -->
+        <button onclick="navigate('lainnya', 'LAIN_PAD')" id="nav-lainnya" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <i class="fa-solid fa-coins w-5 text-center text-purple-400"></i>
+          <span>Lain-lain PAD yang Sah</span>
+        </button>
+
+        <div id="menu-admin-divider" class="pt-4 pb-1 px-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Administrasi</div>
+
+        <!-- 5B. Input Target Pendapatan -->
+        <button onclick="navigate('target')" id="nav-target" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <i class="fa-solid fa-bullseye w-5 text-center text-rose-400"></i>
+          <span>Penetapan Target (APBD)</span>
+        </button>
+
+        <!-- 6. Setting Aplikasi & User (Hanya Super Admin) -->
+        <button onclick="navigate('setting')" id="nav-setting" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <i class="fa-solid fa-gear w-5 text-center text-slate-400"></i>
+          <span>Setting Aplikasi & User</span>
+        </button>
+      </nav>
+
+      <!-- Info Akun & Tombol Keluar -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/60">
+        <div class="flex items-center gap-3 mb-3">
+          <div id="user-avatar" class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-sm shrink-0">US</div>
+          <div class="overflow-hidden">
+            <p id="user-name-display" class="text-xs font-semibold text-white truncate">Ahmad Fauzi, S.Kom</p>
+            <p id="user-role-desc" class="text-[11px] text-emerald-400 truncate">Hak: Input & Verifikasi</p>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Keluar / Ganti Akun</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 flex flex-col overflow-hidden min-w-0">
+
+      <!-- TOP HEADER -->
+      <header class="glass-header border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Tombol Hamburger Mobile -->
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 shrink-0">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <span>Pemda Provinsi</span>
+              <i class="fa-solid fa-chevron-right text-[9px]"></i>
+              <span id="breadcrumb-current" class="font-semibold text-blue-600 truncate">Dashboard Eksekutif</span>
+            </div>
+            <h2 id="page-title" class="text-base sm:text-xl font-bold text-slate-800 truncate">Ringkasan Realisasi & Potensi PAD</h2>
+          </div>
+        </div>
+
+        <!-- Kontrol Filter Waktu & Tombol Input -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div id="period-filter-bar" class="bg-slate-100 p-1 rounded-xl flex items-center text-xs font-semibold border border-slate-200/80">
+            <button onclick="setPeriod('harian')" id="btn-harian" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Harian</button>
+            <button onclick="setPeriod('bulanan')" id="btn-bulanan" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Bulanan</button>
+            <button onclick="setPeriod('tahunan')" id="btn-tahunan" class="period-btn px-2.5 sm:px-3 py-1.5 rounded-lg bg-white text-blue-600 shadow-xs transition">Tahunan</button>
+          </div>
+
+          <button id="btn-quick-entry" onclick="openModalEntry()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition active:scale-[0.98]">
+            <i class="fa-solid fa-plus"></i>
+            <span>Input Realisasi Harian</span>
+          </button>
+
+          <div class="hidden md:flex items-center gap-2 border-l border-slate-200 pl-3">
+            <span id="header-ta-badge" class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">TA 2026</span>
+            <button onclick="handleLogout()" title="Keluar Aplikasi" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+              <i class="fa-solid fa-power-off text-sm"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- AREA SCROLL KONTEN -->
+      <div id="content-area" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+        <!-- ==================== VIEW 1: DASHBOARD UTAMA ==================== -->
+        <div id="view-dashboard" class="space-y-6">
+
+          <!-- 4 Kartu KPI Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div class="kpi-card-blue p-5 rounded-2xl border border-slate-200/80 border-t-4 border-t-blue-500 shadow-xs card-hover">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" id="lbl-target">Target PAD (Tahunan)</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5" id="val-target">Rp 0</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-bullseye text-lg"></i>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mt-3 flex items-center gap-1.5">
+                <span class="text-blue-600 font-semibold">APBD Penetapan</span> • Seluruh Pos PAD
+              </p>
+            </div>
+
+            <div class="kpi-card-emerald p-5 rounded-2xl border border-slate-200/80 border-t-4 border-t-emerald-500 shadow-xs card-hover">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400" id="lbl-realisasi">Realisasi Penerimaan</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1.5" id="val-realisasi">Rp 0</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-sack-dollar text-lg"></i>
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500">Capaian Target</span>
+                  <span class="font-bold text-emerald-600" id="val-persen">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div id="bar-persen" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card-amber p-5 rounded-2xl border border-slate-200/80 border-t-4 border-t-amber-500 shadow-xs card-hover">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estimasi Potensi Riil</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1.5" id="val-potensi">Rp 0</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-magnifying-glass-chart text-lg"></i>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mt-3">
+                Potensi belum tergali: <span class="font-semibold text-amber-700" id="val-gap-potensi">Rp 0</span>
+              </p>
+            </div>
+
+            <div class="kpi-card-purple p-5 rounded-2xl border border-slate-200/80 border-t-4 border-t-purple-500 shadow-xs card-hover">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sisa Target Pemenuhan</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5" id="val-sisa">Rp 0</h3>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-hourglass-half text-lg"></i>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mt-3">
+                Status: <span id="status-badge" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 font-semibold">On Track</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Panel Ringkasan Kepatuhan Wajib Pajak Kendaraan Bermotor (PKB) -->
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-car-side text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm sm:text-base">Kepatuhan Wajib Pajak Kendaraan Bermotor (PKB)</h3>
+                  <p class="text-xs text-slate-500">Rekapitulasi status daftar ulang & tunggakan objek PKB seluruh UPTD Samsat</p>
+                </div>
+              </div>
+              <button onclick="navigate('pajak', 'PKB')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                <span>Detail per UPTD Samsat</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Objek Kendaraan</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1" id="dash-pkb-total-unit">0 Unit</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Terdata aktif di Samsat</p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                <div class="flex justify-between items-center">
+                  <p class="text-[11px] font-semibold text-emerald-700 uppercase">Wajib Pajak Patuh</p>
+                  <span id="dash-pkb-rasio-patuh" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white">0%</span>
+                </div>
+                <p class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1" id="dash-pkb-unit-patuh">0 Unit</p>
+                <p class="text-[11px] text-emerald-600 mt-0.5">Melakukan daftar ulang tepat waktu</p>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/80">
+                <div class="flex justify-between items-center">
+                  <p class="text-[11px] font-semibold text-rose-700 uppercase">Menunggak (KTMDU)</p>
+                  <span id="dash-pkb-rasio-tunggak" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-rose-600 text-white">0%</span>
+                </div>
+                <p class="text-lg sm:text-xl font-extrabold text-rose-700 mt-1" id="dash-pkb-unit-tunggak">0 Unit</p>
+                <p class="text-[11px] text-rose-600 mt-0.5">Belum melakukan daftar ulang</p>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                <p class="text-[11px] font-semibold text-amber-800 uppercase">Potensi Piutang PKB</p>
+                <p class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1" id="dash-pkb-nilai-tunggakan">Rp 0</p>
+                <p class="text-[11px] text-amber-700 mt-0.5">Estimasi pokok + denda tertunggak</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris Grafik -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs lg:col-span-2">
+              <div class="flex justify-between items-center mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm sm:text-base">Perbandingan Target, Realisasi & Potensi per Jenis Pajak</h3>
+                  <p class="text-xs text-slate-500">Dalam Miliar Rupiah (Sesuai periode terpilih)</p>
+                </div>
+              </div>
+              <div class="h-72">
+                <canvas id="chartKomparasi"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Komposisi Realisasi PAD</h3>
+              <p class="text-xs text-slate-500 mb-4">Kontribusi 4 Kelompok Utama PAD</p>
+              <div class="h-60 flex items-center justify-center">
+                <canvas id="chartKomposisi"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekapitulasi Semua Pos Pendapatan -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rincian Realisasi Seluruh Sumber Pendapatan Daerah</h3>
+                <p class="text-xs text-slate-500">Klik pada nama pos untuk melihat rincian & transaksi spesifik</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                    <th class="py-3.5 px-5 font-semibold">Kategori / Jenis Pendapatan</th>
+                    <th class="py-3.5 px-4 text-right font-semibold">Target</th>
+                    <th class="py-3.5 px-4 text-right font-semibold">Realisasi</th>
+                    <th class="py-3.5 px-4 text-right font-semibold">Potensi Riil</th>
+                    <th class="py-3.5 px-4 text-center font-semibold">Capaian (%)</th>
+                    <th class="py-3.5 px-5 text-center font-semibold">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-rekap-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2: DETAIL SUB-MENU (PAJAK / RETRIBUSI / DLL) ==================== -->
+        <div id="view-detail" class="hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <span id="detail-badge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700">PAJAK DAERAH</span>
+              <h3 id="detail-title" class="text-xl font-bold text-slate-800 mt-2">Pajak Kendaraan Bermotor (PKB)</h3>
+              <p id="detail-desc" class="text-xs text-slate-500 mt-1">Pungutan atas kepemilikan dan/atau penguasaan kendaraan bermotor.</p>
+            </div>
+            <button id="btn-detail-input" onclick="openModalEntry(currentSubCode)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>Input Transaksi Baru</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs font-semibold text-slate-400 uppercase">Target Periode Ini</p>
+              <h4 id="detail-target" class="text-xl font-bold text-slate-800 mt-1">Rp 0</h4>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs font-semibold text-slate-400 uppercase">Realisasi Periode Ini</p>
+              <h4 id="detail-realisasi" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</h4>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs font-semibold text-slate-400 uppercase">Potensi Terdata</p>
+              <h4 id="detail-potensi" class="text-xl font-bold text-amber-600 mt-1">Rp 0</h4>
+            </div>
+          </div>
+
+          <!-- Panel Khusus Kepatuhan Wajib Pajak PKB per Wilayah UPTD Samsat -->
+          <div id="pkb-kepatuhan-panel" class="hidden bg-white rounded-2xl border border-blue-200 shadow-xs overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-blue-50 to-slate-50 border-b border-blue-100 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-clipboard-check text-blue-600"></i>
+                  <span>Data Kepatuhan Wajib Pajak Kendaraan Bermotor per Wilayah UPTD Samsat</span>
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5">Monitoring unit kendaraan daftar ulang (Patuh) vs menunggak (KTMDU) per kabupaten/kota</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="pkb-overall-compliance-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  Tingkat Kepatuhan: 0%
+                </span>
+                <button id="btn-input-kepatuhan-pkb" onclick="openModalKepatuhanPKB()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>+ Input / Update Kepatuhan UPTD</span>
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-600 border-b border-slate-200 uppercase">
+                    <th class="py-3 px-4">Wilayah UPTD Samsat</th>
+                    <th class="py-3 px-4 text-right">Total Potensi Unit</th>
+                    <th class="py-3 px-4 text-right text-emerald-700">Unit Patuh (Bayar)</th>
+                    <th class="py-3 px-4 text-right text-rose-700">Menunggak (KTMDU)</th>
+                    <th class="py-3 px-4 text-center">Rasio Kepatuhan</th>
+                    <th class="py-3 px-4 text-right">Nilai Tunggakan (Rp)</th>
+                    <th class="py-3 px-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-kepatuhan-pkb-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabel Transaksi Terkini -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+              <h4 class="font-bold text-slate-800 text-sm">Log Transaksi & Parameter Spesifik Lapangan</h4>
+              <span class="text-xs text-slate-500" id="detail-count">Menampilkan data terbaru</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-600 border-b border-slate-200 uppercase">
+                    <th class="py-3 px-4">Tanggal & No. Bukti</th>
+                    <th class="py-3 px-4">Subjek / Wilayah / OPD</th>
+                    <th class="py-3 px-4">Parameter Khusus (Volume / Objek)</th>
+                    <th class="py-3 px-4 text-right">Pokok Setoran</th>
+                    <th class="py-3 px-4 text-right">Denda / Sanksi</th>
+                    <th class="py-3 px-4 text-right">Total Realisasi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-transaksi-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2B: DATA PERUSAHAAN ==================== -->
+        <div id="view-perusahaan" class="hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-100 text-cyan-800">BASIS DATA OBJEK & POTENSI LAPANGAN</span>
+              <h3 class="text-xl font-bold text-slate-800 mt-2">Data Perusahaan (Wajib Pajak Badan & Mitra BUMD)</h3>
+              <p class="text-xs text-slate-500 mt-1">Pendataan kondisi operasional lapangan, kapasitas izin/alat ukur, titik koordinat, serta estimasi potensi bulanan.</p>
+            </div>
+            <button id="btn-tambah-perusahaan" onclick="openModalPerusahaan()" class="bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>Tambah Data Perusahaan</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Total Perusahaan Terdata</p>
+              <h4 id="pt-stat-total" class="text-2xl font-bold text-slate-800 mt-1">0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Beroperasi Aktif (Lapangan)</p>
+              <h4 id="pt-stat-aktif" class="text-2xl font-bold text-emerald-600 mt-1">0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Total Potensi Pajak / Bulan</p>
+              <h4 id="pt-stat-potensi" class="text-xl font-bold text-amber-600 mt-1">Rp 0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Perlu Pengawasan / Menunggak</p>
+              <h4 id="pt-stat-tunggak" class="text-2xl font-bold text-rose-600 mt-1">0</h4>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="text" id="search-pt" onkeyup="renderPerusahaan()" placeholder="Cari nama perusahaan, NPWPD, atau kecamatan..." class="text-xs border border-slate-300 rounded-xl px-3.5 py-2 w-64 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                <select id="filter-sektor-pt" onchange="renderPerusahaan()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                  <option value="ALL">Semua Sektor / Pajak</option>
+                  <option value="PAP">Pajak Air Permukaan (PAP)</option>
+                  <option value="PBBKB">Penyedia BBM (PBBKB)</option>
+                  <option value="OPSEN_MBLB">Tambang Batuan (Opsen MBLB)</option>
+                  <option value="PKB">Armada / Alat Berat (PKB)</option>
+                  <option value="KEKAYAAN_DIPISAHKAN">BUMD / Mitra Usaha</option>
+                </select>
+              </div>
+              <span class="text-xs text-slate-500">Data hasil verifikasi lapangan UPTD</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-600 border-b border-slate-200 uppercase">
+                    <th class="py-3.5 px-4">Identitas Perusahaan & NPWPD</th>
+                    <th class="py-3.5 px-4">Lokasi Lapangan & Koordinat</th>
+                    <th class="py-3.5 px-4">Sektor & Kapasitas Alat Ukur</th>
+                    <th class="py-3.5 px-4 text-right">Estimasi Potensi / Bln</th>
+                    <th class="py-3.5 px-4 text-center">Kondisi Lapangan</th>
+                    <th class="py-3.5 px-4 text-center">Kepatuhan</th>
+                  </tr>
+                </thead>
+                <tbody id="table-perusahaan-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2C: DATA OPD PENGAMPU RETRIBUSI ==================== -->
+        <div id="view-opd-retribusi" class="hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">UNIT PEMUNGUT RETRIBUSI DAERAH</span>
+              <h3 class="text-xl font-bold text-slate-800 mt-2">Data OPD Pengampu Retribusi & Akses Login OPD</h3>
+              <p class="text-xs text-slate-500 mt-1">Pengelolaan perangkat daerah pemungut retribusi beserta kredensial akun login masing-masing OPD.</p>
+            </div>
+            <button id="btn-tambah-opd" onclick="openModalOpd()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>+ Tambah OPD Pengampu</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Total OPD Pengampu</p>
+              <h4 id="opd-stat-total" class="text-2xl font-bold text-slate-800 mt-1">0 OPD</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Akun Login OPD Aktif</p>
+              <h4 id="opd-stat-aktif" class="text-2xl font-bold text-emerald-600 mt-1">0 Akun</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Total Target Retribusi OPD</p>
+              <h4 id="opd-stat-target" class="text-xl font-bold text-blue-600 mt-1">Rp 0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs text-slate-400 font-semibold uppercase">Total Realisasi Setoran OPD</p>
+              <h4 id="opd-stat-realisasi" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</h4>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <input type="text" id="search-opd" onkeyup="renderOpdRetribusi()" placeholder="Cari nama OPD, kode OPD, username, atau layanan..." class="text-xs border border-slate-300 rounded-xl px-3.5 py-2 w-72 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <span class="text-xs text-slate-500">Klik <strong>Login OPD</strong> untuk menguji masuk sebagai OPD terkait</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-600 border-b border-slate-200 uppercase">
+                    <th class="py-3.5 px-4">Kode & Nama OPD Pengampu</th>
+                    <th class="py-3.5 px-4">Kategori & Objek Layanan Retribusi</th>
+                    <th class="py-3.5 px-4">Bendahara / PIC</th>
+                    <th class="py-3.5 px-4">Kredensial Login OPD</th>
+                    <th class="py-3.5 px-4 text-right">Target / Realisasi</th>
+                    <th class="py-3.5 px-4 text-center">Status & Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-opd-retribusi-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2D: PENETAPAN TARGET PENDAPATAN (APBD) ==================== -->
+        <div id="view-target" class="hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-800">PERENCANAAN & ANGGARAN (APBD)</span>
+              <h3 class="text-xl font-bold text-slate-800 mt-2">Input & Penetapan Target Seluruh Pendapatan Daerah</h3>
+              <p class="text-xs text-slate-500 mt-1">Atur target Tahunan, Bulanan, dan Harian untuk Pajak Daerah, Retribusi, Kekayaan Dipisahkan, dan Lain-lain PAD yang Sah.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-auto-proporsi" onclick="autoCalculateTargetProportions()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-300 flex items-center gap-2 transition">
+                <i class="fa-solid fa-calculator text-blue-600"></i>
+                <span>Proporsi Otomatis (Bln/Hari)</span>
+              </button>
+              <button type="button" id="btn-save-targets" onclick="saveAllTargets()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Simpan Semua Target</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="target-readonly-banner" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl flex items-center gap-3">
+            <i class="fa-solid fa-lock text-amber-600 text-lg"></i>
+            <div>
+              <h4 class="font-bold text-amber-800 text-xs">Mode Baca (Read-Only)</h4>
+              <p class="text-xs text-amber-700">Hanya pengguna dengan peran <strong>Super Admin</strong> atau <strong>Admin</strong> yang dapat mengubah angka penetapan target APBD.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs font-semibold text-slate-400 uppercase">Total Target Tahunan (APBD)</p>
+              <h4 id="sum-target-tahunan" class="text-xl font-bold text-blue-700 mt-1">Rp 0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs font-semibold text-slate-400 uppercase">Total Target Bulanan</p>
+              <h4 id="sum-target-bulanan" class="text-xl font-bold text-slate-800 mt-1">Rp 0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+              <p class="text-xs font-semibold text-slate-400 uppercase">Total Target Harian</p>
+              <h4 id="sum-target-harian" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</h4>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-600">Filter Kelompok PAD:</label>
+                <select id="filter-target-kategori" onchange="renderTargetForm()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                  <option value="ALL">Semua Kelompok Pendapatan (11 Pos)</option>
+                  <option value="Pajak Daerah">1. Pajak Daerah (6 Sub-Pos)</option>
+                  <option value="Retribusi Daerah">2. Retribusi Daerah (3 Sub-Pos)</option>
+                  <option value="Kekayaan Dipisahkan">3. Hasil Pengelolaan Kekayaan Dipisahkan</option>
+                  <option value="Lain-lain PAD">4. Lain-lain PAD yang Sah</option>
+                </select>
+              </div>
+              <span class="text-xs text-slate-500">Angka dalam Rupiah penuh (Rp)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-600 border-b border-slate-200 uppercase">
+                    <th class="py-3.5 px-4">Kelompok & Jenis Pendapatan</th>
+                    <th class="py-3.5 px-4 text-right">Target Tahunan (Rp)</th>
+                    <th class="py-3.5 px-4 text-right">Target Bulanan (Rp)</th>
+                    <th class="py-3.5 px-4 text-right">Target Harian (Rp)</th>
+                    <th class="py-3.5 px-4 text-right">Potensi Riil Tahunan (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="table-target-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 3: SETTING APLIKASI & HAK AKSES ==================== -->
+        <div id="view-setting" class="hidden space-y-6">
+          <div id="setting-warning" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl flex items-center gap-3">
+            <i class="fa-solid fa-lock text-amber-600 text-xl"></i>
+            <div>
+              <h4 class="font-bold text-amber-800 text-sm">Akses Terbatas (Khusus Super Admin)</h4>
+              <p class="text-xs text-amber-700">Menu manajemen user dan pengaturan hak akses hanya dapat dikelola oleh peran <strong>Super Admin</strong>.</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-base">Matriks Hak Akses & Pembatasan Fitur</h3>
+                <p class="text-xs text-slate-500">Konfigurasi hak akses otomatis memfilter menu sidebar dan kewenangan input berdasarkan peran saat login.</p>
+              </div>
+              <button id="btn-tambah-user" onclick="openModalUser()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>+ Tambah User Baru</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 text-xs">
+              <div class="p-3.5 rounded-xl border border-purple-200 bg-purple-50/50">
+                <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold text-[10px]">SUPER ADMIN</span>
+                <p class="font-bold text-slate-800 mt-2">Akses Seluruh Fitur</p>
+                <p class="text-slate-600 mt-1">Mengakses semua menu pendapatan, penetapan target APBD, serta manajemen user & hak akses.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50">
+                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold text-[10px]">ADMIN</span>
+                <p class="font-bold text-slate-800 mt-2">Semua Fitur Kecuali User</p>
+                <p class="text-slate-600 mt-1">Mengakses seluruh dashboard, input pajak, retribusi, perusahaan, & target, tanpa menu Setting User.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50">
+                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">USER SAMSAT</span>
+                <p class="font-bold text-slate-800 mt-2">Khusus PKB & BBNKB</p>
+                <p class="text-slate-600 mt-1">Hanya menampilkan Dashboard dan sub-menu Pajak Kendaraan Bermotor (PKB) serta BBNKB.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-cyan-200 bg-cyan-50/50">
+                <span class="px-2 py-0.5 rounded bg-cyan-600 text-white font-bold text-[10px]">USER OPD RETRIBUSI</span>
+                <p class="font-bold text-slate-800 mt-2">Khusus Retribusi Sesuai OPD</p>
+                <p class="text-slate-600 mt-1">Menghilangkan seluruh menu lain; hanya menampilkan menu Retribusi Daerah sesuai nama OPD login.</p>
+              </div>
+            </div>
+
+            <h4 class="font-bold text-slate-800 text-sm mb-3">Daftar Pengguna Sistem Terdaftar</h4>
+            <div class="overflow-x-auto">
+              <table class="exec-table w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-700 border-b border-slate-200 uppercase">
+                    <th class="py-3 px-4">Nama Pengguna & Unit / OPD</th>
+                    <th class="py-3 px-4">Username / NIP</th>
+                    <th class="py-3 px-4">Hak Akses (Role)</th>
+                    <th class="py-3 px-4">Cakupan Menu Tampil</th>
+                    <th class="py-3 px-4 text-center">Status & Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-users-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div><!-- END APP SHELL -->
+
+  <!-- ==================== MODAL INPUT REALISASI HARIAN ==================== -->
+  <div id="modal-entry" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-base">Form Input Realisasi Pendapatan</h3>
+          <p class="text-xs text-slate-400">Otomatis memperbarui realisasi Harian, Bulanan & Tahunan</p>
+        </div>
+        <button onclick="closeModalEntry()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitEntryData(event)" class="p-6 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal Setoran *</label>
+            <input type="date" id="input-tanggal" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nomor STS / SSPD / SKRD *</label>
+            <input type="text" id="input-bukti" placeholder="Contoh: SSPD-2026-0891" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Jenis Pendapatan Daerah *</label>
+          <select id="input-kode" onchange="updateDynamicFormField()" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <optgroup label="1. Pajak Daerah">
+              <option value="PKB">Pajak Kendaraan Bermotor (PKB)</option>
+              <option value="BBNKB">Bea Balik Nama Kendaraan Bermotor (BBNKB)</option>
+              <option value="PBBKB">Pajak Bahan Bakar Kendaraan Bermotor (PBBKB)</option>
+              <option value="PAP">Pajak Air Permukaan (PAP)</option>
+              <option value="ROKOK">Pajak Rokok</option>
+              <option value="OPSEN_MBLB">Opsen Mineral Bukan Logam & Batuan (MBLB)</option>
+            </optgroup>
+            <optgroup label="2. Retribusi Daerah">
+              <option value="JASA_UMUM">Retribusi Jasa Umum</option>
+              <option value="JASA_USAHA">Retribusi Jasa Usaha</option>
+              <option value="PERIZINAN">Retribusi Perizinan Tertentu</option>
+            </optgroup>
+            <optgroup label="3. Kekayaan Dipisahkan & Lain-lain PAD">
+              <option value="KEKAYAAN_DIPISAHKAN">Hasil Pengelolaan Kekayaan Dipisahkan (Dividen BUMD)</option>
+              <option value="LAIN_PAD">Lain-lain PAD yang Sah</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Blok Field Khusus Retribusi & OPD Pengampu -->
+        <div id="retribusi-specific-fields" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center gap-1.5 text-emerald-800 font-bold text-[11px] uppercase tracking-wide">
+            <i class="fa-solid fa-building-user"></i>
+            <span>Rincian OPD Pengampu & Objek Retribusi</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">OPD Pengampu Retribusi *</label>
+              <select id="ret-opd" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="Dinas Kesehatan / RSUD Provinsi">Dinas Kesehatan / RSUD Provinsi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Sub-Jenis Layanan Retribusi *</label>
+              <select id="ret-layanan" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kanal / Metode Pembayaran</label>
+              <select id="ret-kanal" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="QRIS / Kanal Digital">QRIS / Kanal Digital</option>
+                <option value="Virtual Account / Transfer Bank">Virtual Account / Transfer Bank</option>
+                <option value="Setor Tunai Bendahara">Setor Tunai Bendahara</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Volume Layanan / Jumlah SKRD</label>
+              <input type="text" id="ret-volume" placeholder="Misal: 145 Pasien / 12 SKRD" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Blok Field Standar Pajak / Lainnya -->
+        <div id="general-specific-fields" class="grid grid-cols-2 gap-4">
+          <div>
+            <label id="lbl-subjek" class="block font-semibold text-slate-700 mb-1">UPTD Samsat / Wajib Pajak *</label>
+            <input type="text" id="input-subjek" placeholder="Misal: Samsat Kota / PT. Pertamina" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label id="lbl-param" class="block font-semibold text-slate-700 mb-1">Parameter Khusus *</label>
+            <input type="text" id="input-param" placeholder="Misal: 42 Unit R2/R4" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nominal Pokok (Rp) *</label>
+            <input type="number" id="input-pokok" min="0" placeholder="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nominal Denda (Rp)</label>
+            <input type="number" id="input-denda" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeModalEntry()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Simpan & Update Dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL INPUT DATA PERUSAHAAN ==================== -->
+  <div id="modal-perusahaan" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-base">Pendataan Perusahaan & Objek Potensi Lapangan</h3>
+          <p class="text-xs text-slate-400">Input hasil survei lapangan, kapasitas izin & koordinat wajib pajak badan</p>
+        </div>
+        <button onclick="closeModalPerusahaan()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitPerusahaanData(event)" class="p-6 space-y-4 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Perusahaan / Badan Usaha *</label>
+            <input type="text" id="pt-nama" placeholder="Contoh: PT. Tirta Mineral Sejahtera" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">NPWPD / NIB *</label>
+            <input type="text" id="pt-npwpd" placeholder="Contoh: P.2.00451.04.01" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kabupaten / Kota & Kecamatan *</label>
+            <input type="text" id="pt-lokasi" placeholder="Contoh: Kec. Telaga, Kab. Gorontalo" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Titik Koordinat Lapangan (Lat, Long)</label>
+            <input type="text" id="pt-koordinat" placeholder="Contoh: 0.6124, 123.0211" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Sektor / Jenis Pajak Terkait *</label>
+            <select id="pt-sektor" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <option value="PAP">Pajak Air Permukaan (PAP)</option>
+              <option value="PBBKB">Penyedia BBM (PBBKB)</option>
+              <option value="OPSEN_MBLB">Tambang Batuan (Opsen MBLB)</option>
+              <option value="PKB">Armada / Alat Berat (PKB)</option>
+              <option value="KEKAYAAN_DIPISAHKAN">BUMD / Mitra Usaha</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kapasitas Produksi / Alat Ukur *</label>
+            <input type="text" id="pt-kapasitas" placeholder="Contoh: 2 Water Meter (25.000 m³/bln)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Estimasi Potensi / Bln (Rp) *</label>
+            <input type="number" id="pt-potensi" min="0" placeholder="45000000" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kondisi Operasional *</label>
+            <select id="pt-operasional" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <option value="Beroperasi Aktif">Beroperasi Aktif</option>
+              <option value="Beroperasi Musiman">Beroperasi Musiman</option>
+              <option value="Berhenti Sementara">Berhenti Sementara</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status Kepatuhan *</label>
+            <select id="pt-kepatuhan" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <option value="Patuh">Patuh</option>
+              <option value="Menunggak">Menunggak</option>
+              <option value="Belum Terdaftar">Belum Terdaftar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeModalPerusahaan()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-semibold shadow">Simpan Data Perusahaan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL INPUT / UPDATE KEPATUHAN WAJIB PAJAK PKB ==================== -->
+  <div id="modal-kepatuhan-pkb" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-base">Input / Update Kepatuhan Wajib Pajak PKB</h3>
+          <p class="text-xs text-slate-400">Rekapitulasi potensi unit, unit daftar ulang (patuh), dan tunggakan UPTD Samsat</p>
+        </div>
+        <button onclick="closeModalKepatuhanPKB()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitKepatuhanPKB(event)" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih Wilayah UPTD Samsat *</label>
+          <select id="pkb-uptd-select" onchange="handleSelectUptdKepatuhan()" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+        </div>
+
+        <div id="pkb-uptd-baru-box" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">Nama Wilayah UPTD / Gerai Samsat Baru *</label>
+          <input type="text" id="pkb-uptd-baru-nama" placeholder="Contoh: Gerai Samsat Kabila / Suwawa" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Total Potensi Unit Kendaraan *</label>
+            <input type="number" id="pkb-input-total" min="1" oninput="previewKepatuhanCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Unit Patuh / Daftar Ulang *</label>
+            <input type="number" id="pkb-input-patuh" min="0" oninput="previewKepatuhanCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Estimasi Nilai Tunggakan KTMDU (Rp) *</label>
+          <input type="number" id="pkb-input-tunggakan" min="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center">
+          <div>
+            <span class="text-slate-500">Unit Menunggak (KTMDU):</span>
+            <strong id="pkb-preview-tunggak" class="text-rose-600 ml-1">0 Unit</strong>
+          </div>
+          <div>
+            <span class="text-slate-500">Rasio Kepatuhan:</span>
+            <strong id="pkb-preview-rasio" class="text-emerald-600 ml-1">0%</strong>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeModalKepatuhanPKB()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow">Simpan Data Kepatuhan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL INPUT / EDIT OPD PENGAMPU RETRIBUSI ==================== -->
+  <div id="modal-opd" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 id="modal-opd-title" class="font-bold text-base">Tambah Data OPD Pengampu Retribusi</h3>
+          <p class="text-xs text-slate-400">Daftarkan OPD pemungut beserta akun login OPD untuk akses halaman login</p>
+        </div>
+        <button onclick="closeModalOpd()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitOpdForm(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="opd-edit-index" value="-1">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kode OPD *</label>
+            <input type="text" id="opd-kode" placeholder="1.02.01" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Nama OPD / Unit BLUD Pengampu *</label>
+            <input type="text" id="opd-nama" placeholder="Contoh: Dinas Perhubungan / RSUD" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kategori Retribusi Utama *</label>
+            <select id="opd-kategori" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="JASA_UMUM">Retribusi Jasa Umum</option>
+              <option value="JASA_USAHA">Retribusi Jasa Usaha</option>
+              <option value="PERIZINAN">Retribusi Perizinan Tertentu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Objek / Jenis Layanan Retribusi *</label>
+            <input type="text" id="opd-layanan" placeholder="Contoh: Pelayanan Kesehatan / Parkir" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Bendahara / PIC OPD *</label>
+            <input type="text" id="opd-pic" placeholder="Nama Bendahara" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Target Tahunan OPD (Rp) *</label>
+            <input type="number" id="opd-target" min="0" placeholder="5000000000" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Realisasi Awal (Rp)</label>
+            <input type="number" id="opd-realisasi" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="bg-cyan-50/80 border border-cyan-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center gap-1.5 text-cyan-900 font-bold text-[11px] uppercase tracking-wide">
+            <i class="fa-solid fa-key"></i>
+            <span>Kredensial Login OPD (Digunakan Masuk dari Halaman Login)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Username Login OPD *</label>
+              <input type="text" id="opd-username" placeholder="opd.namadinas" required class="w-full bg-white border border-cyan-300 rounded-lg px-2.5 py-2 font-mono focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Password Login OPD *</label>
+              <input type="text" id="opd-password" value="123456" required class="w-full bg-white border border-cyan-300 rounded-lg px-2.5 py-2 font-mono focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Status Akun</label>
+              <select id="opd-status" class="w-full bg-white border border-cyan-300 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                <option value="Aktif">Aktif</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeModalOpd()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Simpan & Aktifkan Akun OPD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH / EDIT USER SISTEM ==================== -->
+  <div id="modal-user" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 id="modal-user-title" class="font-bold text-base">Form Tambah Pengguna & Hak Akses</h3>
+          <p class="text-xs text-slate-400">Buat akun baru dan tentukan pembatasan menu saat login</p>
+        </div>
+        <button onclick="closeModalUser()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitUserForm(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="user-edit-index" value="-1">
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap / Nama Petugas *</label>
+          <input type="text" id="usr-nama" placeholder="Misal: Budi Santoso, S.Kom" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Username / NIP Login *</label>
+            <input type="text" id="usr-username" placeholder="Misal: op.samsat02" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kata Sandi / Password *</label>
+            <input type="text" id="usr-password" value="123456" required class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Hak Akses / Peran Pengguna *</label>
+          <select id="usr-role" onchange="handleModalUserRoleChange()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="super_admin">Super Admin (Seluruh Fitur + Menu User)</option>
+            <option value="admin">Admin (Semua Fitur Kecuali Menu User)</option>
+            <option value="user_samsat">User Samsat (Khusus PKB & BBNKB)</option>
+            <option value="user_opd">User OPD Pengampu Retribusi (Khusus Retribusi OPD)</option>
+            <option value="pimpinan">Pimpinan / Eksekutif (Read-Only)</option>
+          </select>
+        </div>
+
+        <div id="usr-opd-box" class="hidden bg-cyan-50 border border-cyan-200 rounded-xl p-3">
+          <label class="block font-bold text-cyan-900 mb-1">Tautkan ke Nama OPD Pengampu Retribusi *</label>
+          <select id="usr-opd-name" class="w-full bg-white border border-cyan-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
+        </div>
+
+        <div id="usr-unit-box">
+          <label class="block font-semibold text-slate-700 mb-1">Unit Kerja / Bidang *</label>
+          <input type="text" id="usr-unit" placeholder="Misal: UPTD Samsat Kota Gorontalo / Bidang Pajak" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200">
+          <button type="button" onclick="closeModalUser()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC & DATA STATIS -->
+  <script>
+    // ==================== DATABASE STATIS AWAL (SIMULASI) ====================
+    const padDatabase = {
+      PKB: {
+        kategori: 'Pajak Daerah',
+        nama: 'Pajak Kendaraan Bermotor (PKB)',
+        deskripsi: 'Pajak atas kepemilikan dan/atau penguasaan kendaraan bermotor R2, R4, Angkutan Umum, dan Alat Berat.',
+        labelSubjek: 'UPTD Samsat / Wilayah',
+        labelParam: 'Jumlah & Jenis Kendaraan',
+        target: { harian: 1250000000, bulanan: 32500000000, tahunan: 390000000000 },
+        realisasi: { harian: 1310000000, bulanan: 28400000000, tahunan: 312500000000 },
+        potensi: { harian: 1450000000, bulanan: 36000000000, tahunan: 432000000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'SSPD-PKB-9012', subjek: 'UPTD Samsat Kota', param: '342 Unit (280 R2, 62 R4)', pokok: 720000000, denda: 15000000 },
+          { tgl: '2026-12-11', bukti: 'SSPD-PKB-9013', subjek: 'UPTD Samsat Kab. Utara', param: '215 Unit (170 R2, 45 R4)', pokok: 565000000, denda: 10000000 }
+        ]
+      },
+      BBNKB: {
+        kategori: 'Pajak Daerah',
+        nama: 'Bea Balik Nama Kendaraan Bermotor (BBNKB)',
+        deskripsi: 'Pajak atas penyerahan hak milik kendaraan bermotor baru (penyerahan pertama sesuai UU HKPD).',
+        labelSubjek: 'Dealer / ATPM / Samsat',
+        labelParam: 'Unit & Tipe Kendaraan Baru',
+        target: { harian: 850000000, bulanan: 22000000000, tahunan: 264000000000 },
+        realisasi: { harian: 790000000, bulanan: 19800000000, tahunan: 215000000000 },
+        potensi: { harian: 920000000, bulanan: 24500000000, tahunan: 294000000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'SSPD-BBN-4410', subjek: 'PT. Astra Motor Regional', param: '85 Unit R2 & 14 Unit R4 Baru', pokok: 790000000, denda: 0 }
+        ]
+      },
+      PBBKB: {
+        kategori: 'Pajak Daerah',
+        nama: 'Pajak Bahan Bakar Kendaraan Bermotor (PBBKB)',
+        deskripsi: 'Pajak atas penggunaan bahan bakar kendaraan bermotor yang disalurkan melalui penyedia (Wapu).',
+        labelSubjek: 'Penyedia BBM (Wapu)',
+        labelParam: 'Volume BBM (Liter)',
+        target: { harian: 950000000, bulanan: 25000000000, tahunan: 300000000000 },
+        realisasi: { harian: 980000000, bulanan: 24100000000, tahunan: 268000000000 },
+        potensi: { harian: 1050000000, bulanan: 27000000000, tahunan: 324000000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'SSPD-BBM-1102', subjek: 'PT. Pertamina Patra Niaga', param: '1.450.000 Liter (Pertalite/Dex)', pokok: 980000000, denda: 0 }
+        ]
+      },
+      PAP: {
+        kategori: 'Pajak Daerah',
+        nama: 'Pajak Air Permukaan (PAP)',
+        deskripsi: 'Pajak atas pengambilan dan/atau pemanfaatan air permukaan oleh industri, perkebunan, maupun pembangkit.',
+        labelSubjek: 'Perusahaan / Wajib Pajak',
+        labelParam: 'Volume Kubikasi (m³)',
+        target: { harian: 65000000, bulanan: 1800000000, tahunan: 21600000000 },
+        realisasi: { harian: 72000000, bulanan: 1650000000, tahunan: 18900000000 },
+        potensi: { harian: 90000000, bulanan: 2400000000, tahunan: 28800000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'SSPD-PAP-0319', subjek: 'PT. Industri Agro Nusantara', param: '48.000 m³ (NPA Gol. Industri)', pokok: 70000000, denda: 2000000 }
+        ]
+      },
+      ROKOK: {
+        kategori: 'Pajak Daerah',
+        nama: 'Pajak Rokok (Bagi Hasil Pusat)',
+        deskripsi: 'Pungutan atas cukai rokok yang dipungut Pemerintah Pusat dan ditransfer proporsional per triwulan.',
+        labelSubjek: 'Kemenkeu / DJPK',
+        labelParam: 'Periode Transfer & Earmarking',
+        target: { harian: 0, bulanan: 18500000000, tahunan: 222000000000 },
+        realisasi: { harian: 0, bulanan: 18500000000, tahunan: 166500000000 },
+        potensi: { harian: 0, bulanan: 19000000000, tahunan: 228000000000 },
+        transaksi: [
+          { tgl: '2026-12-02', bukti: 'SP2D-RKK-TW4', subjek: 'Kementerian Keuangan RI', param: 'Alokasi Triwulan IV (50% JKN)', pokok: 55500000000, denda: 0 }
+        ]
+      },
+      OPSEN_MBLB: {
+        kategori: 'Pajak Daerah',
+        nama: 'Opsen Pajak Mineral Bukan Logam & Batuan',
+        deskripsi: 'Opsen yang dikenakan oleh Provinsi atas pokok Pajak MBLB Kabupaten/Kota (sinergi pengawasan tambang).',
+        labelSubjek: 'Pemkab/Pemkot / Kuari',
+        labelParam: 'Tonase / m³ Material',
+        target: { harian: 45000000, bulanan: 1200000000, tahunan: 14400000000 },
+        realisasi: { harian: 38000000, bulanan: 980000000, tahunan: 10200000000 },
+        potensi: { harian: 75000000, bulanan: 2100000000, tahunan: 25200000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'OPS-MBLB-078', subjek: 'Bapenda Kab. Selatan (Kuari A)', param: '3.200 m³ Batu Pecah & Pasir', pokok: 38000000, denda: 0 }
+        ]
+      },
+      JASA_UMUM: {
+        kategori: 'Retribusi Daerah',
+        nama: 'Retribusi Jasa Umum',
+        deskripsi: 'Pelayanan kesehatan (RSUD/Labkes), pelayanan kebersihan, dan pelayanan parkir tepi jalan umum.',
+        labelSubjek: 'OPD Pengampu (RSUD/Dinkes)',
+        labelParam: 'Jenis Layanan & Jumlah Kunjungan',
+        target: { harian: 180000000, bulanan: 4800000000, tahunan: 57600000000 },
+        realisasi: { harian: 192000000, bulanan: 4650000000, tahunan: 49200000000 },
+        potensi: { harian: 210000000, bulanan: 5400000000, tahunan: 64800000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'STS-RSUD-512', subjek: 'Dinas Kesehatan / RSUD Provinsi', param: 'Pelayanan Kesehatan (412 Pasien)', pokok: 192000000, denda: 0 }
+        ]
+      },
+      JASA_USAHA: {
+        kategori: 'Retribusi Daerah',
+        nama: 'Retribusi Jasa Usaha',
+        deskripsi: 'Pemanfaatan aset daerah, tempat pelelangan ikan (TPI), terminal, dan tempat rekreasi/olahraga.',
+        labelSubjek: 'OPD / Mitra Sewa Aset',
+        labelParam: 'Objek Aset & Durasi Sewa',
+        target: { harian: 60000000, bulanan: 1600000000, tahunan: 19200000000 },
+        realisasi: { harian: 54000000, bulanan: 1420000000, tahunan: 14800000000 },
+        potensi: { harian: 85000000, bulanan: 2200000000, tahunan: 26400000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'STS-ASET-109', subjek: 'Dinas Kelautan dan Perikanan (DKP)', param: 'Retribusi TPI & Cold Storage', pokok: 54000000, denda: 0 }
+        ]
+      },
+      PERIZINAN: {
+        kategori: 'Retribusi Daerah',
+        nama: 'Retribusi Perizinan Tertentu',
+        deskripsi: 'Persetujuan Bangunan Gedung (PBG) dan Penggunaan Tenaga Kerja Asing (PTKA).',
+        labelSubjek: 'DPMPTSP / Pemohon Izin',
+        labelParam: 'Nomor SKRD & Jenis Izin',
+        target: { harian: 25000000, bulanan: 650000000, tahunan: 7800000000 },
+        realisasi: { harian: 30000000, bulanan: 610000000, tahunan: 6400000000 },
+        potensi: { harian: 35000000, bulanan: 850000000, tahunan: 10200000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'SKRD-PTKA-044', subjek: 'Dinas Tenaga Kerja & Transmigrasi', param: 'Perpanjangan IMTA/PTKA (3 TKA)', pokok: 30000000, denda: 0 }
+        ]
+      },
+      KEKAYAAN_DIPISAHKAN: {
+        kategori: 'Kekayaan Dipisahkan',
+        nama: 'Hasil Pengelolaan Kekayaan Dipisahkan',
+        deskripsi: 'Bagian laba/dividen atas penyertaan modal daerah pada BUMD (Bank Pembangunan Daerah, dll).',
+        labelSubjek: 'Nama BUMD',
+        labelParam: 'Tahun Buku & % Kepemilikan',
+        target: { harian: 0, bulanan: 6500000000, tahunan: 78000000000 },
+        realisasi: { harian: 0, bulanan: 6500000000, tahunan: 78000000000 },
+        potensi: { harian: 0, bulanan: 6800000000, tahunan: 81600000000 },
+        transaksi: [
+          { tgl: '2026-04-20', bukti: 'DIV-BPD-2026', subjek: 'PT. Bank Pembangunan Daerah', param: 'Dividen Tahun Buku 2025 (Saham 38%)', pokok: 78000000000, denda: 0 }
+        ]
+      },
+      LAIN_PAD: {
+        kategori: 'Lain-lain PAD',
+        nama: 'Lain-lain PAD yang Sah',
+        deskripsi: 'Jasa giro kas daerah, bunga deposito, penjualan BMD tidak dipisahkan, dan denda keterlambatan.',
+        labelSubjek: 'Bank / Pihak Penyetor',
+        labelParam: 'Sumber Dana & No. Rekening',
+        target: { harian: 110000000, bulanan: 2900000000, tahunan: 34800000000 },
+        realisasi: { harian: 125000000, bulanan: 3100000000, tahunan: 31500000000 },
+        potensi: { harian: 125000000, bulanan: 3200000000, tahunan: 38400000000 },
+        transaksi: [
+          { tgl: '2026-12-11', bukti: 'STS-GIRO-881', subjek: 'Bank RKUD Provinsi', param: 'Jasa Giro & Bunga Deposito Kasda', pokok: 125000000, denda: 0 }
+        ]
+      }
+    };
+
+    // Data Kepatuhan Wajib Pajak Kendaraan Bermotor per Wilayah UPTD Samsat
+    let kepatuhanPKBList = [
+      { uptd: 'UPTD Samsat Kota Gorontalo', totalUnit: 168400, unitPatuh: 136404, nilaiTunggakan: 14850000000 },
+      { uptd: 'UPTD Samsat Kab. Gorontalo (Limboto)', totalUnit: 142600, unitPatuh: 109802, nilaiTunggakan: 16200000000 },
+      { uptd: 'UPTD Samsat Bone Bolango', totalUnit: 64200, unitPatuh: 48792, nilaiTunggakan: 7450000000 },
+      { uptd: 'UPTD Samsat Boalemo', totalUnit: 52800, unitPatuh: 38544, nilaiTunggakan: 6900000000 },
+      { uptd: 'UPTD Samsat Pohuwato', totalUnit: 58900, unitPatuh: 42408, nilaiTunggakan: 8150000000 },
+      { uptd: 'UPTD Samsat Gorontalo Utara', totalUnit: 41100, unitPatuh: 29181, nilaiTunggakan: 5850000000 }
+    ];
+
+    // Data Master Perusahaan (Kondisi Lapangan)
+    const perusahaanList = [
+      {
+        nama: 'PT. Pertamina Patra Niaga (Fuel Terminal)',
+        npwpd: 'P.1.00012.01.01',
+        lokasi: 'Kec. Kota Timur, Kota Gorontalo',
+        koordinat: '0.5318, 123.0684',
+        sektor: 'PBBKB',
+        kapasitas: 'Depot BBM 42.000 KL/Bulan (18 SPBU)',
+        potensiBulanan: 24500000000,
+        operasional: 'Beroperasi Aktif',
+        kepatuhan: 'Patuh'
+      },
+      {
+        nama: 'PT. Gorontalo Mineral & Tambang Batu',
+        npwpd: 'P.2.00184.03.02',
+        lokasi: 'Kec. Suwawa Timur, Kab. Bone Bolango',
+        koordinat: '0.5582, 123.1890',
+        sektor: 'OPSEN_MBLB',
+        kapasitas: 'Kuari Andesit & Pasir (45.000 m³/Bln)',
+        potensiBulanan: 680000000,
+        operasional: 'Beroperasi Aktif',
+        kepatuhan: 'Patuh'
+      },
+      {
+        nama: 'PT. Tirta Agro Lestari',
+        npwpd: 'P.2.00219.02.04',
+        lokasi: 'Kec. Tolangohula, Kab. Gorontalo',
+        koordinat: '0.6745, 122.6120',
+        sektor: 'PAP',
+        kapasitas: '3 Unit Water Meter (85.000 m³/Bln)',
+        potensiBulanan: 125000000,
+        operasional: 'Beroperasi Aktif',
+        kepatuhan: 'Menunggak'
+      },
+      {
+        nama: 'CV. Karya Alam Mandiri (Crusher)',
+        npwpd: 'BELUM-NPWPD-09',
+        lokasi: 'Kec. Paguyaman, Kab. Boalemo',
+        koordinat: '0.5421, 122.4981',
+        sektor: 'OPSEN_MBLB',
+        kapasitas: 'Stone Crusher 250 Ton/Hari (Est. 18.000 m³)',
+        potensiBulanan: 240000000,
+        operasional: 'Beroperasi Aktif',
+        kepatuhan: 'Belum Terdaftar'
+      },
+      {
+        nama: 'PT. Energi Surya Biomassa',
+        npwpd: 'P.2.00308.05.01',
+        lokasi: 'Kec. Popayato, Kab. Pohuwato',
+        koordinat: '0.4912, 121.4820',
+        sektor: 'PAP',
+        kapasitas: 'Intake Sungai (40.000 m³/Bln)',
+        potensiBulanan: 58000000,
+        operasional: 'Beroperasi Musiman',
+        kepatuhan: 'Patuh'
+      },
+      {
+        nama: 'PT. Bank Pembangunan Daerah (BPD)',
+        npwpd: 'BUMD-001-PROV',
+        lokasi: 'Kec. Kota Selatan, Kota Gorontalo',
+        koordinat: '0.5401, 123.0595',
+        sektor: 'KEKAYAAN_DIPISAHKAN',
+        kapasitas: 'Penyertaan Modal Pemda 38% Saham',
+        potensiBulanan: 6500000000,
+        operasional: 'Beroperasi Aktif',
+        kepatuhan: 'Patuh'
+      }
+    ];
+
+    // Data Master OPD Pengampu Retribusi
+    let opdRetribusiList = [
+      {
+        kodeOpd: '1.02.01',
+        namaOpd: 'Dinas Kesehatan / RSUD Provinsi',
+        kategori: 'JASA_UMUM',
+        layanan: 'Pelayanan Kesehatan RSUD & Labkesda',
+        pic: 'dr. Rahmat Hidayat, M.Kes',
+        username: 'opd.dinkes',
+        password: '123456',
+        targetTahunan: 38400000000,
+        realisasiTahunan: 33200000000,
+        status: 'Aktif'
+      },
+      {
+        kodeOpd: '2.15.01',
+        namaOpd: 'Dinas Perhubungan (Dishub)',
+        kategori: 'JASA_UMUM',
+        layanan: 'Parkir Tepi Jalan Umum & Terminal Tipe B',
+        pic: 'Ir. H. Zulkifli Mahmud',
+        username: 'opd.dishub',
+        password: '123456',
+        targetTahunan: 12500000000,
+        realisasiTahunan: 10450000000,
+        status: 'Aktif'
+      },
+      {
+        kodeOpd: '3.26.01',
+        namaOpd: 'Dinas Pariwisata & Kebudayaan',
+        kategori: 'JASA_USAHA',
+        layanan: 'Tempat Rekreasi, Wisata & Gedung Olahraga',
+        pic: 'Dra. Sri Wahyuni, M.Si',
+        username: 'opd.dispar',
+        password: '123456',
+        targetTahunan: 8200000000,
+        realisasiTahunan: 6450000000,
+        status: 'Aktif'
+      },
+      {
+        kodeOpd: '3.25.01',
+        namaOpd: 'Dinas Kelautan dan Perikanan (DKP)',
+        kategori: 'JASA_USAHA',
+        layanan: 'Tempat Pelelangan Ikan (TPI) & Cold Storage',
+        pic: 'Fadliansyah, S.Pi., M.Si',
+        username: 'opd.dkp',
+        password: '123456',
+        targetTahunan: 11000000000,
+        realisasiTahunan: 8350000000,
+        status: 'Aktif'
+      },
+      {
+        kodeOpd: '1.03.01',
+        namaOpd: 'Dinas PUPR / Cipta Karya',
+        kategori: 'PERIZINAN',
+        layanan: 'Persetujuan Bangunan Gedung (PBG) & Sewa Alat',
+        pic: 'Ahmad Rauf, S.T., M.T',
+        username: 'opd.pupr',
+        password: '123456',
+        targetTahunan: 7800000000,
+        realisasiTahunan: 6400000000,
+        status: 'Aktif'
+      },
+      {
+        kodeOpd: '2.07.01',
+        namaOpd: 'Dinas Tenaga Kerja & Transmigrasi',
+        kategori: 'PERIZINAN',
+        layanan: 'Penggunaan Tenaga Kerja Asing (PTKA)',
+        pic: 'Nurlaila Karim, S.Sos',
+        username: 'opd.disnaker',
+        password: '123456',
+        targetTahunan: 6700000000,
+        realisasiTahunan: 5550000000,
+        status: 'Aktif'
+      }
+    ];
+
+    // State Aplikasi
+    let currentPeriod = 'tahunan';
+    let currentView = 'dashboard';
+    let currentSubCode = 'PKB';
+    let currentRole = 'super_admin';
+    let currentLoggedOpd = null;
+    let chartKomparasiInstance = null;
+    let chartKomposisiInstance = null;
+
+    // Master Daftar User Sistem
+    let systemUsers = [
+      {
+        nama: 'Drs. Hendra Suleman, M.Si',
+        username: 'super.admin',
+        password: '123456',
+        role: 'super_admin',
+        unit: 'Administrator Utama Bapenda',
+        opdName: '',
+        status: 'Aktif'
+      },
+      {
+        nama: 'Rina Marlina, S.E., M.Ak',
+        username: 'admin.bapenda',
+        password: '123456',
+        role: 'admin',
+        unit: 'Admin Bidang Pendapatan & Target',
+        opdName: '',
+        status: 'Aktif'
+      },
+      {
+        nama: 'Ahmad Fauzi, S.Kom',
+        username: 'op.samsat01',
+        password: '123456',
+        role: 'user_samsat',
+        unit: 'UPTD Samsat Kota Gorontalo',
+        opdName: '',
+        status: 'Aktif'
+      },
+      {
+        nama: 'Prof. Dr. Ir. Mansyur',
+        username: 'eksekutif.01',
+        password: '123456',
+        role: 'pimpinan',
+        unit: 'Kepala Badan Pendapatan Daerah',
+        opdName: '',
+        status: 'Aktif'
+      }
+    ];
+
+    // ==================== FUNGSI TOAST & FORMAT ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-500'
+        : 'bg-slate-900 text-white border-slate-700';
+      const icon = type === 'error'
+        ? '<i class="fa-solid fa-circle-exclamation text-rose-200"></i>'
+        : '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs font-medium animate-fade-in ${colors}`;
+      toast.innerHTML = `${icon}<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function formatRupiah(angka) {
+      if (angka === 0) return 'Rp 0';
+      if (angka >= 1000000000000) return 'Rp ' + (angka / 1000000000000).toFixed(2) + ' T';
+      if (angka >= 1000000000) return 'Rp ' + (angka / 1000000000).toFixed(2) + ' M';
+      if (angka >= 1000000) return 'Rp ' + (angka / 1000000).toFixed(1) + ' Jt';
+      return 'Rp ' + angka.toLocaleString('id-ID');
+    }
+
+    function formatRupiahFull(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    // ==================== ROLE META & OTENTIKASI LOGIN ====================
+    function getRoleMeta(role) {
+      const map = {
+        super_admin: {
+          label: 'Super Admin',
+          badgeCls: 'bg-purple-100 text-purple-700',
+          avatarBg: 'bg-purple-600',
+          scope: 'Seluruh Fitur + Setting Aplikasi & Manajemen User'
+        },
+        admin: {
+          label: 'Admin',
+          badgeCls: 'bg-indigo-100 text-indigo-700',
+          avatarBg: 'bg-indigo-600',
+          scope: 'Semua Fitur Pendapatan & Target (Kecuali Menu User)'
+        },
+        user_samsat: {
+          label: 'User Samsat',
+          badgeCls: 'bg-emerald-100 text-emerald-700',
+          avatarBg: 'bg-emerald-600',
+          scope: 'Dashboard + Khusus Pajak PKB & BBNKB'
+        },
+        user_opd: {
+          label: 'User OPD Pengampu Retribusi',
+          badgeCls: 'bg-cyan-100 text-cyan-700',
+          avatarBg: 'bg-cyan-600',
+          scope: 'Khusus Menu Retribusi Daerah Sesuai OPD Login'
+        },
+        pimpinan: {
+          label: 'Pimpinan / Eksekutif',
+          badgeCls: 'bg-amber-100 text-amber-700',
+          avatarBg: 'bg-amber-600',
+          scope: 'Monitoring Dashboard & Laporan (Read-Only)'
+        }
+      };
+      return map[role] || map.super_admin;
+    }
+
+    function toggleLoginPassword() {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
+    function handleLoginRoleChange() {
+      const role = document.getElementById('login-role').value;
+      const opdBox = document.getElementById('login-opd-selector-box');
+      if (role === 'user_opd') {
+        opdBox.classList.remove('hidden');
+        populateLoginOpdDropdown();
+        syncOpdCredentialOnLogin();
+      } else {
+        opdBox.classList.add('hidden');
+      }
+    }
+
+    function populateLoginOpdDropdown() {
+      const sel = document.getElementById('login-opd-name');
+      if (!sel) return;
+      sel.innerHTML = opdRetribusiList.filter(o => o.status === 'Aktif').map(o =>
+        `<option value="${o.namaOpd}">${o.namaOpd} (${o.username})</option>`
+      ).join('');
+    }
+
+    function syncOpdCredentialOnLogin() {
+      const role = document.getElementById('login-role').value;
+      if (role !== 'user_opd') return;
+      const selectedOpdName = document.getElementById('login-opd-name').value;
+      const opdObj = opdRetribusiList.find(o => o.namaOpd === selectedOpdName);
+      if (opdObj) {
+        document.getElementById('login-username').value = opdObj.username;
+        document.getElementById('login-password').value = opdObj.password;
+      }
+    }
+
+    function fillDemoAccount(user, pass, role = 'super_admin', opdName = '') {
+      document.getElementById('login-username').value = user;
+      document.getElementById('login-password').value = pass;
+      document.getElementById('login-role').value = role;
+      handleLoginRoleChange();
+      if (role === 'user_opd' && opdName) {
+        document.getElementById('login-opd-name').value = opdName;
+      }
+    }
+
+    function applySidebarPermissions(role) {
+      const navDashboard = document.getElementById('nav-dashboard');
+      const groupPajak = document.getElementById('menu-group-pajak');
+      const groupRetribusi = document.getElementById('menu-group-retribusi');
+      const navKekayaan = document.getElementById('nav-kekayaan');
+      const navPerusahaan = document.getElementById('nav-perusahaan');
+      const navLainnya = document.getElementById('nav-lainnya');
+      const adminDivider = document.getElementById('menu-admin-divider');
+      const navTarget = document.getElementById('nav-target');
+      const navSetting = document.getElementById('nav-setting');
+      const navOpdRet = document.getElementById('nav-opd_retribusi');
+
+      [navDashboard, groupPajak, groupRetribusi, navKekayaan, navPerusahaan, navLainnya, adminDivider, navTarget, navSetting].forEach(el => {
+        if (el) el.classList.remove('hidden');
+      });
+
+      const pajakSubs = ['PKB', 'BBNKB', 'PBBKB', 'PAP', 'ROKOK', 'OPSEN_MBLB'];
+      const retribusiSubs = ['JASA_UMUM', 'JASA_USAHA', 'PERIZINAN'];
+      pajakSubs.forEach(c => {
+        const el = document.getElementById('nav-pajak-' + c);
+        if (el) el.classList.remove('hidden');
+      });
+      retribusiSubs.forEach(c => {
+        const el = document.getElementById('nav-retribusi-' + c);
+        if (el) el.classList.remove('hidden');
+      });
+      if (navOpdRet) navOpdRet.classList.remove('hidden');
+
+      if (role === 'super_admin' || role === 'pimpinan') {
+        // Akses penuh menu
+      } else if (role === 'admin') {
+        if (navSetting) navSetting.classList.add('hidden');
+      } else if (role === 'user_samsat') {
+        groupRetribusi.classList.add('hidden');
+        navKekayaan.classList.add('hidden');
+        navPerusahaan.classList.add('hidden');
+        navLainnya.classList.add('hidden');
+        adminDivider.classList.add('hidden');
+        navTarget.classList.add('hidden');
+        navSetting.classList.add('hidden');
+
+        ['PBBKB', 'PAP', 'ROKOK', 'OPSEN_MBLB'].forEach(c => {
+          const el = document.getElementById('nav-pajak-' + c);
+          if (el) el.classList.add('hidden');
+        });
+        document.getElementById('submenu-pajak').classList.remove('hidden');
+      } else if (role === 'user_opd') {
+        navDashboard.classList.add('hidden');
+        groupPajak.classList.add('hidden');
+        navKekayaan.classList.add('hidden');
+        navPerusahaan.classList.add('hidden');
+        navLainnya.classList.add('hidden');
+        adminDivider.classList.add('hidden');
+        navTarget.classList.add('hidden');
+        navSetting.classList.add('hidden');
+        if (navOpdRet) navOpdRet.classList.add('hidden');
+        document.getElementById('submenu-retribusi').classList.remove('hidden');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const selectedRole = document.getElementById('login-role').value;
+      const ta = document.getElementById('login-ta').value;
+
+      let matchedOpd = null;
+      let displayName = '';
+      let roleDesc = '';
+      let isValid = false;
+
+      if (selectedRole === 'user_opd') {
+        const chosenOpdName = document.getElementById('login-opd-name').value;
+        matchedOpd = opdRetribusiList.find(opd =>
+          (opd.username.toLowerCase() === username || opd.namaOpd === chosenOpdName) && opd.password === password
+        );
+
+        if (!matchedOpd) {
+          showToast('Username/Password tidak cocok dengan akun OPD Pengampu Retribusi!', 'error');
+          return;
+        }
+        if (matchedOpd.status !== 'Aktif') {
+          showToast(`Akun OPD "${matchedOpd.namaOpd}" berstatus Nonaktif.`, 'error');
+          return;
+        }
+        isValid = true;
+        displayName = matchedOpd.namaOpd;
+        roleDesc = `OPD Retribusi • ${matchedOpd.username}`;
+      } else {
+        const userRec = systemUsers.find(u => u.username.toLowerCase() === username && u.password === password);
+        if (!userRec) {
+          showToast('Username atau kata sandi tidak sesuai!', 'error');
+          return;
+        }
+        if (userRec.role !== selectedRole) {
+          const actualMeta = getRoleMeta(userRec.role);
+          showToast(`Akun "${username}" terdaftar dengan hak akses "${actualMeta.label}". Sesuaikan pilihan Hak Akses!`, 'error');
+          return;
+        }
+        if (userRec.status !== 'Aktif') {
+          showToast('Akun pengguna ini sedang dinonaktifkan.', 'error');
+          return;
+        }
+        isValid = true;
+        displayName = userRec.nama;
+        roleDesc = `${getRoleMeta(selectedRole).label} • ${userRec.unit}`;
+      }
+
+      if (!isValid) return;
+
+      currentRole = selectedRole;
+      currentLoggedOpd = matchedOpd;
+      const meta = getRoleMeta(selectedRole);
+
+      document.getElementById('header-ta-badge').innerText = `TA ${ta}`;
+      document.getElementById('user-name-display').innerText = displayName;
+      document.getElementById('user-role-desc').innerText = roleDesc;
+
+      const avatar = document.getElementById('user-avatar');
+      avatar.innerText = displayName.replace(/[^A-Z]/g, '').slice(0, 2) || 'US';
+      avatar.className = `w-9 h-9 rounded-full ${meta.avatarBg} flex items-center justify-center text-white font-bold text-sm shrink-0`;
+
+      applySidebarPermissions(selectedRole);
+
+      const btnQuick = document.getElementById('btn-quick-entry');
+      const btnDetail = document.getElementById('btn-detail-input');
+      const btnPt = document.getElementById('btn-tambah-perusahaan');
+      const btnKepPkb = document.getElementById('btn-input-kepatuhan-pkb');
+      const btnTambahOpd = document.getElementById('btn-tambah-opd');
+      const btnTambahUser = document.getElementById('btn-tambah-user');
+      const settingWarn = document.getElementById('setting-warning');
+
+      if (selectedRole === 'pimpinan') {
+        btnQuick.classList.add('hidden');
+        btnDetail.classList.add('hidden');
+        btnPt.classList.add('hidden');
+        if (btnKepPkb) btnKepPkb.classList.add('hidden');
+        if (btnTambahOpd) btnTambahOpd.classList.add('hidden');
+      } else {
+        btnQuick.classList.remove('hidden');
+        btnDetail.classList.remove('hidden');
+        btnPt.classList.remove('hidden');
+        if (btnKepPkb) btnKepPkb.classList.remove('hidden');
+        if (btnTambahOpd) btnTambahOpd.classList.remove('hidden');
+      }
+
+      if (selectedRole === 'super_admin') {
+        if (btnTambahUser) btnTambahUser.classList.remove('hidden');
+        settingWarn.classList.add('hidden');
+      } else {
+        if (btnTambahUser) btnTambahUser.classList.add('hidden');
+        settingWarn.classList.remove('hidden');
+      }
+
+      if (selectedRole === 'user_opd' && matchedOpd) {
+        btnQuick.innerHTML = `<i class="fa-solid fa-plus"></i><span>Input Setoran (${matchedOpd.namaOpd.split(' ')[0]})</span>`;
+      } else if (selectedRole === 'user_samsat') {
+        btnQuick.innerHTML = '<i class="fa-solid fa-plus"></i><span>Input Realisasi PKB/BBNKB</span>';
+      } else {
+        btnQuick.innerHTML = '<i class="fa-solid fa-plus"></i><span>Input Realisasi Harian</span>';
+      }
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      showToast(`Login berhasil sebagai ${displayName} (${meta.label})`, 'success');
+
+      if (selectedRole === 'user_opd' && matchedOpd) {
+        navigate('retribusi', matchedOpd.kategori || 'JASA_UMUM');
+      } else {
+        navigate('dashboard');
+      }
+    }
+
+    function handleLogout() {
+      currentLoggedOpd = null;
+      toggleMobileSidebar(false);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      renderLoginOpdQuickButtons();
+      showToast('Anda telah keluar dari sesi aplikasi.', 'success');
+    }
+
+    // ==================== NAVIGASI HALAMAN & SIDEBAR ====================
+    function toggleSubmenu(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+      el.classList.toggle('hidden');
+      if (icon) icon.classList.toggle('rotate-180');
+    }
+
+    function toggleMobileSidebar(show) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigate(view, subCode = null) {
+      currentView = view;
+      if (subCode) currentSubCode = subCode;
+
+      toggleMobileSidebar(false);
+
+      ['view-dashboard', 'view-detail', 'view-perusahaan', 'view-opd-retribusi', 'view-target', 'view-setting'].forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('bg-blue-600', 'text-white');
+        el.classList.add('text-slate-300');
+      });
+      document.querySelectorAll('.sub-item').forEach(el => {
+        el.classList.remove('bg-slate-800', 'text-white', 'font-semibold');
+      });
+
+      if (view === 'dashboard') {
+        if (currentRole === 'user_opd' && currentLoggedOpd) {
+          navigate('retribusi', currentLoggedOpd.kategori || 'JASA_UMUM');
+          return;
+        }
+        document.getElementById('nav-dashboard').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('breadcrumb-current').innerText = 'Dashboard Eksekutif';
+        document.getElementById('page-title').innerText = 'Ringkasan Realisasi & Potensi PAD';
+        document.getElementById('period-filter-bar').classList.remove('hidden');
+        document.getElementById('view-dashboard').classList.remove('hidden');
+        renderDashboard();
+      } else if (view === 'pajak' || view === 'retribusi' || view === 'kekayaan' || view === 'lainnya') {
+        const data = padDatabase[subCode];
+        if (!data) return;
+
+        if (view === 'pajak') {
+          document.getElementById('submenu-pajak').classList.remove('hidden');
+          const el = document.getElementById('nav-pajak-' + subCode);
+          if (el) el.classList.add('bg-slate-800', 'text-white', 'font-semibold');
+        } else if (view === 'retribusi') {
+          document.getElementById('submenu-retribusi').classList.remove('hidden');
+          const el = document.getElementById('nav-retribusi-' + subCode);
+          if (el) el.classList.add('bg-slate-800', 'text-white', 'font-semibold');
+        } else if (view === 'kekayaan') {
+          document.getElementById('nav-kekayaan').classList.add('bg-blue-600', 'text-white');
+        } else if (view === 'lainnya') {
+          document.getElementById('nav-lainnya').classList.add('bg-blue-600', 'text-white');
+        }
+
+        document.getElementById('breadcrumb-current').innerText = data.kategori;
+        document.getElementById('page-title').innerText = data.nama;
+        document.getElementById('period-filter-bar').classList.remove('hidden');
+        document.getElementById('view-detail').classList.remove('hidden');
+        renderDetail(subCode);
+      } else if (view === 'perusahaan') {
+        document.getElementById('nav-perusahaan').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('breadcrumb-current').innerText = 'Data Perusahaan';
+        document.getElementById('page-title').innerText = 'Basis Data Perusahaan & Objek Potensi Lapangan';
+        document.getElementById('period-filter-bar').classList.add('hidden');
+        document.getElementById('view-perusahaan').classList.remove('hidden');
+        renderPerusahaan();
+      } else if (view === 'opd_retribusi') {
+        document.getElementById('submenu-retribusi').classList.remove('hidden');
+        const el = document.getElementById('nav-opd_retribusi');
+        if (el) el.classList.add('bg-slate-800', 'text-white', 'font-semibold');
+        document.getElementById('breadcrumb-current').innerText = 'Retribusi Daerah';
+        document.getElementById('page-title').innerText = 'Data OPD Pengampu Retribusi';
+        document.getElementById('period-filter-bar').classList.add('hidden');
+        document.getElementById('view-opd-retribusi').classList.remove('hidden');
+        renderOpdRetribusi();
+      } else if (view === 'target') {
+        document.getElementById('nav-target').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('breadcrumb-current').innerText = 'Administrasi';
+        document.getElementById('page-title').innerText = 'Penetapan Target Pendapatan (APBD)';
+        document.getElementById('period-filter-bar').classList.add('hidden');
+        document.getElementById('view-target').classList.remove('hidden');
+        renderTargetForm();
+      } else if (view === 'setting') {
+        if (currentRole !== 'super_admin') {
+          showToast('Akses ditolak: Halaman Setting Aplikasi & User hanya untuk Super Admin.', 'error');
+          navigate('dashboard');
+          return;
+        }
+        document.getElementById('nav-setting').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('breadcrumb-current').innerText = 'Administrasi';
+        document.getElementById('page-title').innerText = 'Setting Aplikasi, Hak Akses & Manajemen User';
+        document.getElementById('period-filter-bar').classList.add('hidden');
+        document.getElementById('view-setting').classList.remove('hidden');
+        renderUsersTable();
+      }
+    }
+
+    function setPeriod(period) {
+      currentPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-blue-600', 'shadow-xs');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById('btn-' + period);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'text-blue-600', 'shadow-xs');
+        activeBtn.classList.remove('text-slate-600');
+      }
+
+      if (currentView === 'dashboard') {
+        renderDashboard();
+      } else if (['pajak', 'retribusi', 'kekayaan', 'lainnya'].includes(currentView)) {
+        renderDetail(currentSubCode);
+      }
+    }
+
+    // ==================== RENDER DASHBOARD UTAMA ====================
+    function renderDashboard() {
+      const p = currentPeriod;
+      const activeTa = document.getElementById('login-ta') ? document.getElementById('login-ta').value : '2026';
+      const periodLabel = p === 'harian' ? 'Harian (Hari Ini)' : p === 'bulanan' ? 'Bulanan (Bulan Ini)' : `Tahunan (TA ${activeTa})`;
+      document.getElementById('lbl-target').innerText = `Target PAD (${periodLabel})`;
+      document.getElementById('lbl-realisasi').innerText = `Realisasi Penerimaan (${periodLabel})`;
+
+      let totTarget = 0, totRealisasi = 0, totPotensi = 0;
+      const tbody = document.getElementById('table-rekap-body');
+      tbody.innerHTML = '';
+
+      Object.keys(padDatabase).forEach(code => {
+        const item = padDatabase[code];
+        if (currentRole === 'user_samsat' && !['PKB', 'BBNKB'].includes(code)) return;
+
+        const t = item.target[p] || 0;
+        const r = item.realisasi[p] || 0;
+        const pot = item.potensi[p] || 0;
+        totTarget += t;
+        totRealisasi += r;
+        totPotensi += pot;
+
+        const pct = t > 0 ? ((r / t) * 100).toFixed(1) : (r > 0 ? '100.0' : '0.0');
+        const badgeColor = pct >= 90 ? 'bg-emerald-100 text-emerald-700' : pct >= 70 ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700';
+        const viewType = item.kategori === 'Pajak Daerah' ? 'pajak' : item.kategori === 'Retribusi Daerah' ? 'retribusi' : item.kategori === 'Kekayaan Dipisahkan' ? 'kekayaan' : 'lainnya';
+
+        tbody.innerHTML += `
+          <tr class="transition">
+            <td class="py-3.5 px-5">
+              <p class="font-bold text-slate-800">${item.nama}</p>
+              <span class="text-[11px] text-slate-500">${item.kategori}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-700">${formatRupiahFull(t)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs font-bold text-emerald-600">${formatRupiahFull(r)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-amber-600">${formatRupiahFull(pot)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${pct}%</span>
+            </td>
+            <td class="py-3.5 px-5 text-center">
+              <button onclick="navigate('${viewType}', '${code}')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">Detail</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const pctTotal = totTarget > 0 ? ((totRealisasi / totTarget) * 100).toFixed(1) : '0.0';
+      const gapPotensi = Math.max(0, totPotensi - totRealisasi);
+      const sisaTarget = Math.max(0, totTarget - totRealisasi);
+
+      document.getElementById('val-target').innerText = formatRupiah(totTarget);
+      document.getElementById('val-realisasi').innerText = formatRupiah(totRealisasi);
+      document.getElementById('val-persen').innerText = pctTotal + '%';
+      document.getElementById('bar-persen').style.width = Math.min(100, parseFloat(pctTotal)) + '%';
+      document.getElementById('val-potensi').innerText = formatRupiah(totPotensi);
+      document.getElementById('val-gap-potensi').innerText = formatRupiah(gapPotensi);
+      document.getElementById('val-sisa').innerText = formatRupiah(sisaTarget);
+
+      renderKepatuhanPKBDashboard();
+      updateCharts(p);
+    }
+
+    function renderKepatuhanPKBDashboard() {
+      let totalUnit = 0, unitPatuh = 0, nilaiTunggakan = 0;
+      kepatuhanPKBList.forEach(item => {
+        totalUnit += item.totalUnit;
+        unitPatuh += item.unitPatuh;
+        nilaiTunggakan += item.nilaiTunggakan;
+      });
+      const unitTunggak = Math.max(0, totalUnit - unitPatuh);
+      const rasioPatuh = totalUnit > 0 ? ((unitPatuh / totalUnit) * 100).toFixed(1) : '0.0';
+      const rasioTunggak = totalUnit > 0 ? ((unitTunggak / totalUnit) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('dash-pkb-total-unit').innerText = totalUnit.toLocaleString('id-ID') + ' Unit';
+      document.getElementById('dash-pkb-unit-patuh').innerText = unitPatuh.toLocaleString('id-ID') + ' Unit';
+      document.getElementById('dash-pkb-rasio-patuh').innerText = rasioPatuh + '%';
+      document.getElementById('dash-pkb-unit-tunggak').innerText = unitTunggak.toLocaleString('id-ID') + ' Unit';
+      document.getElementById('dash-pkb-rasio-tunggak').innerText = rasioTunggak + '%';
+      document.getElementById('dash-pkb-nilai-tunggakan').innerText = formatRupiah(nilaiTunggakan);
+    }
+
+    function updateCharts(p) {
+      const pajakCodes = ['PKB', 'BBNKB', 'PBBKB', 'PAP', 'ROKOK', 'OPSEN_MBLB'];
+      const labels = pajakCodes.map(c => c);
+      const dataTarget = pajakCodes.map(c => (padDatabase[c].target[p] || 0) / 1000000000);
+      const dataRealisasi = pajakCodes.map(c => (padDatabase[c].realisasi[p] || 0) / 1000000000);
+      const dataPotensi = pajakCodes.map(c => (padDatabase[c].potensi[p] || 0) / 1000000000);
+
+      const ctx1 = document.getElementById('chartKomparasi').getContext('2d');
+      if (chartKomparasiInstance) chartKomparasiInstance.destroy();
+      chartKomparasiInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Target (Miliar Rp)', data: dataTarget, backgroundColor: '#3b82f6', borderRadius: 6 },
+            { label: 'Realisasi (Miliar Rp)', data: dataRealisasi, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Potensi Riil (Miliar Rp)', data: dataPotensi, backgroundColor: '#f59e0b', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      let sumPajak = 0, sumRetribusi = 0, sumKekayaan = 0, sumLain = 0;
+      Object.keys(padDatabase).forEach(code => {
+        const item = padDatabase[code];
+        const val = item.realisasi[p] || 0;
+        if (item.kategori === 'Pajak Daerah') sumPajak += val;
+        else if (item.kategori === 'Retribusi Daerah') sumRetribusi += val;
+        else if (item.kategori === 'Kekayaan Dipisahkan') sumKekayaan += val;
+        else sumLain += val;
+      });
+
+      const ctx2 = document.getElementById('chartKomposisi').getContext('2d');
+      if (chartKomposisiInstance) chartKomposisiInstance.destroy();
+      chartKomposisiInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Pajak Daerah', 'Retribusi Daerah', 'Kekayaan Dipisahkan', 'Lain-lain PAD'],
+          datasets: [{
+            data: [sumPajak, sumRetribusi, sumKekayaan, sumLain],
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // ==================== RENDER DETAIL SUB-MENU & KEPATUHAN PKB ====================
+    function renderDetail(code) {
+      const data = padDatabase[code];
+      if (!data) return;
+      const p = currentPeriod;
+
+      document.getElementById('detail-badge').innerText = data.kategori.toUpperCase();
+      document.getElementById('detail-title').innerText = data.nama;
+      document.getElementById('detail-desc').innerText = data.deskripsi;
+      document.getElementById('detail-target').innerText = formatRupiahFull(data.target[p] || 0);
+      document.getElementById('detail-realisasi').innerText = formatRupiahFull(data.realisasi[p] || 0);
+      document.getElementById('detail-potensi').innerText = formatRupiahFull(data.potensi[p] || 0);
+
+      const pkbPanel = document.getElementById('pkb-kepatuhan-panel');
+      if (code === 'PKB') {
+        pkbPanel.classList.remove('hidden');
+        renderKepatuhanPKBTable();
+      } else {
+        pkbPanel.classList.add('hidden');
+      }
+
+      let trxList = data.transaksi || [];
+      if (currentRole === 'user_opd' && currentLoggedOpd && data.kategori === 'Retribusi Daerah') {
+        trxList = trxList.filter(t => t.subjek === currentLoggedOpd.namaOpd);
+      }
+
+      document.getElementById('detail-count').innerText = `Menampilkan ${trxList.length} transaksi tercatat`;
+      const tbody = document.getElementById('table-transaksi-body');
+      if (trxList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada transaksi tercatat untuk filter/OPD ini.</td></tr>`;
+      } else {
+        tbody.innerHTML = trxList.map(t => `
+          <tr>
+            <td class="py-3 px-4">
+              <p class="font-bold text-slate-800 font-mono">${t.bukti}</p>
+              <span class="text-[11px] text-slate-400">${t.tgl}</span>
+            </td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${t.subjek}</td>
+            <td class="py-3 px-4 text-slate-600">${t.param}</td>
+            <td class="py-3 px-4 text-right font-mono">${formatRupiahFull(t.pokok)}</td>
+            <td class="py-3 px-4 text-right font-mono text-rose-600">${formatRupiahFull(t.denda)}</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-emerald-600">${formatRupiahFull((t.pokok || 0) + (t.denda || 0))}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderKepatuhanPKBTable() {
+      const tbody = document.getElementById('table-kepatuhan-pkb-body');
+      let sumTotal = 0, sumPatuh = 0;
+
+      tbody.innerHTML = kepatuhanPKBList.map((row, idx) => {
+        const tunggak = Math.max(0, row.totalUnit - row.unitPatuh);
+        const rasio = row.totalUnit > 0 ? ((row.unitPatuh / row.totalUnit) * 100).toFixed(1) : '0.0';
+        sumTotal += row.totalUnit;
+        sumPatuh += row.unitPatuh;
+
+        const barColor = rasio >= 80 ? 'bg-emerald-500' : rasio >= 72 ? 'bg-blue-500' : 'bg-amber-500';
+        const editBtn = currentRole === 'pimpinan'
+          ? '<span class="text-slate-400 text-[11px]">Read-Only</span>'
+          : `<button onclick="openModalKepatuhanPKB(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-[11px] transition"><i class="fa-solid fa-pen"></i> Edit</button>`;
+
+        return `
+          <tr>
+            <td class="py-3 px-4 font-bold text-slate-800">${row.uptd}</td>
+            <td class="py-3 px-4 text-right font-mono">${row.totalUnit.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-emerald-700">${row.unitPatuh.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-rose-600">${tunggak.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center justify-center gap-2">
+                <div class="w-20 bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full" style="width: ${Math.min(100, rasio)}%"></div>
+                </div>
+                <span class="font-bold text-slate-700">${rasio}%</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-right font-mono text-amber-700 font-semibold">${formatRupiahFull(row.nilaiTunggakan)}</td>
+            <td class="py-3 px-4 text-center">${editBtn}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const overallRasio = sumTotal > 0 ? ((sumPatuh / sumTotal) * 100).toFixed(1) : '0.0';
+      document.getElementById('pkb-overall-compliance-badge').innerText = `Tingkat Kepatuhan Provinsi: ${overallRasio}%`;
+    }
+
+    function openModalKepatuhanPKB(editIdx = 0) {
+      if (currentRole === 'pimpinan') return;
+      const sel = document.getElementById('pkb-uptd-select');
+      sel.innerHTML = kepatuhanPKBList.map((item, i) => `<option value="${i}">${item.uptd}</option>`).join('') +
+        `<option value="NEW">+ Tambah Wilayah UPTD / Gerai Samsat Baru</option>`;
+      sel.value = String(editIdx);
+      handleSelectUptdKepatuhan();
+
+      const modal = document.getElementById('modal-kepatuhan-pkb');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModalKepatuhanPKB() {
+      const modal = document.getElementById('modal-kepatuhan-pkb');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSelectUptdKepatuhan() {
+      const val = document.getElementById('pkb-uptd-select').value;
+      const baruBox = document.getElementById('pkb-uptd-baru-box');
+      if (val === 'NEW') {
+        baruBox.classList.remove('hidden');
+        document.getElementById('pkb-uptd-baru-nama').value = '';
+        document.getElementById('pkb-input-total').value = 10000;
+        document.getElementById('pkb-input-patuh').value = 7500;
+        document.getElementById('pkb-input-tunggakan').value = 1200000000;
+      } else {
+        baruBox.classList.add('hidden');
+        const row = kepatuhanPKBList[parseInt(val)];
+        if (row) {
+          document.getElementById('pkb-input-total').value = row.totalUnit;
+          document.getElementById('pkb-input-patuh').value = row.unitPatuh;
+          document.getElementById('pkb-input-tunggakan').value = row.nilaiTunggakan;
+        }
+      }
+      previewKepatuhanCalc();
+    }
+
+    function previewKepatuhanCalc() {
+      const tot = parseInt(document.getElementById('pkb-input-total').value) || 0;
+      const patuh = parseInt(document.getElementById('pkb-input-patuh').value) || 0;
+      const tunggak = Math.max(0, tot - patuh);
+      const rasio = tot > 0 ? ((patuh / tot) * 100).toFixed(1) : '0.0';
+      document.getElementById('pkb-preview-tunggak').innerText = tunggak.toLocaleString('id-ID') + ' Unit';
+      document.getElementById('pkb-preview-rasio').innerText = rasio + '%';
+    }
+
+    function submitKepatuhanPKB(e) {
+      e.preventDefault();
+      const val = document.getElementById('pkb-uptd-select').value;
+      const totalUnit = parseInt(document.getElementById('pkb-input-total').value) || 0;
+      const unitPatuh = Math.min(totalUnit, parseInt(document.getElementById('pkb-input-patuh').value) || 0);
+      const nilaiTunggakan = parseInt(document.getElementById('pkb-input-tunggakan').value) || 0;
+
+      if (val === 'NEW') {
+        const namaBaru = document.getElementById('pkb-uptd-baru-nama').value.trim();
+        if (!namaBaru) {
+          showToast('Masukkan nama wilayah UPTD / Gerai Samsat baru!', 'error');
+          return;
+        }
+        kepatuhanPKBList.push({ uptd: namaBaru, totalUnit, unitPatuh, nilaiTunggakan });
+        showToast(`Wilayah "${namaBaru}" berhasil ditambahkan!`, 'success');
+      } else {
+        const idx = parseInt(val);
+        kepatuhanPKBList[idx].totalUnit = totalUnit;
+        kepatuhanPKBList[idx].unitPatuh = unitPatuh;
+        kepatuhanPKBList[idx].nilaiTunggakan = nilaiTunggakan;
+        showToast(`Data kepatuhan "${kepatuhanPKBList[idx].uptd}" berhasil diperbarui!`, 'success');
+      }
+
+      closeModalKepatuhanPKB();
+      renderKepatuhanPKBTable();
+      renderKepatuhanPKBDashboard();
+    }
+
+    // ==================== RENDER & KELOLA DATA PERUSAHAAN ====================
+    function renderPerusahaan() {
+      const keyword = (document.getElementById('search-pt').value || '').toLowerCase();
+      const sektorFilter = document.getElementById('filter-sektor-pt').value;
+
+      const filtered = perusahaanList.filter(pt => {
+        const matchKey = pt.nama.toLowerCase().includes(keyword) || pt.npwpd.toLowerCase().includes(keyword) || pt.lokasi.toLowerCase().includes(keyword);
+        const matchSektor = sektorFilter === 'ALL' || pt.sektor === sektorFilter;
+        return matchKey && matchSektor;
+      });
+
+      document.getElementById('pt-stat-total').innerText = perusahaanList.length + ' Perusahaan';
+      document.getElementById('pt-stat-aktif').innerText = perusahaanList.filter(p => p.operasional === 'Beroperasi Aktif').length + ' Aktif';
+      const sumPotensi = perusahaanList.reduce((acc, p) => acc + (p.potensiBulanan || 0), 0);
+      document.getElementById('pt-stat-potensi').innerText = formatRupiah(sumPotensi);
+      document.getElementById('pt-stat-tunggak').innerText = perusahaanList.filter(p => p.kepatuhan !== 'Patuh').length + ' Objek';
+
+      const tbody = document.getElementById('table-perusahaan-body');
+      tbody.innerHTML = filtered.map(pt => {
+        const opBadge = pt.operasional === 'Beroperasi Aktif'
+          ? 'bg-emerald-100 text-emerald-700'
+          : pt.operasional === 'Beroperasi Musiman'
+          ? 'bg-amber-100 text-amber-700'
+          : 'bg-slate-200 text-slate-700';
+
+        const kepBadge = pt.kepatuhan === 'Patuh'
+          ? 'bg-blue-100 text-blue-700'
+          : pt.kepatuhan === 'Menunggak'
+          ? 'bg-rose-100 text-rose-700'
+          : 'bg-purple-100 text-purple-700';
+
+        return `
+          <tr>
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-slate-800">${pt.nama}</p>
+              <span class="text-[11px] font-mono text-slate-500">NPWPD/NIB: ${pt.npwpd}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="text-slate-700 font-medium">${pt.lokasi}</p>
+              <span class="text-[11px] text-cyan-700 font-mono"><i class="fa-solid fa-location-dot mr-1"></i>${pt.koordinat || '-'}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${pt.sektor}</span>
+              <p class="text-slate-600 mt-1">${pt.kapasitas}</p>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold text-amber-700">${formatRupiahFull(pt.potensiBulanan)}</td>
+            <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full font-semibold text-[11px] ${opBadge}">${pt.operasional}</span></td>
+            <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full font-semibold text-[11px] ${kepBadge}">${pt.kepatuhan}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModalPerusahaan() {
+      const modal = document.getElementById('modal-perusahaan');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModalPerusahaan() {
+      const modal = document.getElementById('modal-perusahaan');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitPerusahaanData(e) {
+      e.preventDefault();
+      const newPt = {
+        nama: document.getElementById('pt-nama').value.trim(),
+        npwpd: document.getElementById('pt-npwpd').value.trim(),
+        lokasi: document.getElementById('pt-lokasi').value.trim(),
+        koordinat: document.getElementById('pt-koordinat').value.trim() || '-',
+        sektor: document.getElementById('pt-sektor').value,
+        kapasitas: document.getElementById('pt-kapasitas').value.trim(),
+        potensiBulanan: parseInt(document.getElementById('pt-potensi').value) || 0,
+        operasional: document.getElementById('pt-operasional').value,
+        kepatuhan: document.getElementById('pt-kepatuhan').value
+      };
+      perusahaanList.unshift(newPt);
+      closeModalPerusahaan();
+      renderPerusahaan();
+      showToast(`Data perusahaan "${newPt.nama}" berhasil ditambahkan!`, 'success');
+    }
+
+    // ==================== RENDER & KELOLA DATA OPD PENGAMPU RETRIBUSI ====================
+    function renderLoginOpdQuickButtons() {
+      const container = document.getElementById('login-opd-quick-list');
+      if (!container) return;
+      const aktifOpds = opdRetribusiList.filter(o => o.status === 'Aktif');
+      container.innerHTML = `<span class="text-[10px] text-slate-400 font-medium mr-1">Akun OPD:</span>` +
+        aktifOpds.map(o => `
+          <button type="button" onclick="fillDemoAccount('${o.username}', '${o.password}', 'user_opd', '${o.namaOpd.replace(/'/g, "\\'")}')"
+            class="px-2 py-0.5 rounded bg-slate-100 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 border border-slate-200 text-[10px] font-mono transition"
+            title="Login sebagai ${o.namaOpd}">
+            ${o.username}
+          </button>
+        `).join('');
+      populateLoginOpdDropdown();
+    }
+
+    function populateRetribusiOpdDropdown() {
+      const select = document.getElementById('ret-opd');
+      if (!select) return;
+      if (currentRole === 'user_opd' && currentLoggedOpd) {
+        select.innerHTML = `<option value="${currentLoggedOpd.namaOpd}">${currentLoggedOpd.namaOpd}</option>`;
+        select.value = currentLoggedOpd.namaOpd;
+      } else {
+        select.innerHTML = opdRetribusiList.map(o => `<option value="${o.namaOpd}">${o.namaOpd}</option>`).join('');
+      }
+    }
+
+    function renderOpdRetribusi() {
+      const keyword = (document.getElementById('search-opd').value || '').toLowerCase();
+      const filtered = opdRetribusiList.filter(o =>
+        o.namaOpd.toLowerCase().includes(keyword) ||
+        o.kodeOpd.toLowerCase().includes(keyword) ||
+        o.username.toLowerCase().includes(keyword) ||
+        o.layanan.toLowerCase().includes(keyword)
+      );
+
+      document.getElementById('opd-stat-total').innerText = opdRetribusiList.length + ' OPD';
+      document.getElementById('opd-stat-aktif').innerText = opdRetribusiList.filter(o => o.status === 'Aktif').length + ' Akun';
+      const totTarget = opdRetribusiList.reduce((acc, o) => acc + (o.targetTahunan || 0), 0);
+      const totReal = opdRetribusiList.reduce((acc, o) => acc + (o.realisasiTahunan || 0), 0);
+      document.getElementById('opd-stat-target').innerText = formatRupiah(totTarget);
+      document.getElementById('opd-stat-realisasi').innerText = formatRupiah(totReal);
+
+      const tbody = document.getElementById('table-opd-retribusi-body');
+      tbody.innerHTML = filtered.map((o, idx) => {
+        const realIdx = opdRetribusiList.indexOf(o);
+        const katLabel = o.kategori === 'JASA_UMUM' ? 'Jasa Umum' : o.kategori === 'JASA_USAHA' ? 'Jasa Usaha' : 'Perizinan Tertentu';
+        const statusBadge = o.status === 'Aktif'
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[10px]">Aktif</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[10px]">Nonaktif</span>';
+
+        return `
+          <tr>
+            <td class="py-3.5 px-4">
+              <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${o.kodeOpd}</span>
+              <p class="font-bold text-slate-800 mt-1">${o.namaOpd}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">${katLabel}</span>
+              <p class="text-slate-600 mt-1">${o.layanan}</p>
+            </td>
+            <td class="py-3.5 px-4 text-slate-700 font-medium">${o.pic}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-mono text-cyan-800 font-bold"><i class="fa-solid fa-user-check mr-1"></i>${o.username}</p>
+              <span class="text-[10px] text-slate-400 font-mono">Pass: ${o.password}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono">
+              <p class="text-[11px] text-slate-500">T: ${formatRupiah(o.targetTahunan)}</p>
+              <p class="font-bold text-emerald-600">R: ${formatRupiah(o.realisasiTahunan)}</p>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <div class="flex flex-col items-center gap-1.5">
+                ${statusBadge}
+                <div class="flex items-center gap-1">
+                  <button onclick="loginAsOpdDirectly(${realIdx})" class="px-2 py-1 rounded bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-[10px] transition" title="Uji Login sebagai OPD ini">Login OPD</button>
+                  <button onclick="openModalOpd(${realIdx})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[10px] transition"><i class="fa-solid fa-pen"></i></button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModalOpd(editIdx = -1) {
+      document.getElementById('opd-edit-index').value = editIdx;
+      if (editIdx >= 0 && opdRetribusiList[editIdx]) {
+        const o = opdRetribusiList[editIdx];
+        document.getElementById('modal-opd-title').innerText = 'Edit Data OPD Pengampu Retribusi';
+        document.getElementById('opd-kode').value = o.kodeOpd;
+        document.getElementById('opd-nama').value = o.namaOpd;
+        document.getElementById('opd-kategori').value = o.kategori;
+        document.getElementById('opd-layanan').value = o.layanan;
+        document.getElementById('opd-pic').value = o.pic;
+        document.getElementById('opd-target').value = o.targetTahunan;
+        document.getElementById('opd-realisasi').value = o.realisasiTahunan;
+        document.getElementById('opd-username').value = o.username;
+        document.getElementById('opd-password').value = o.password;
+        document.getElementById('opd-status').value = o.status;
+      } else {
+        document.getElementById('modal-opd-title').innerText = 'Tambah Data OPD Pengampu Retribusi';
+        document.getElementById('opd-kode').value = '';
+        document.getElementById('opd-nama').value = '';
+        document.getElementById('opd-kategori').value = 'JASA_UMUM';
+        document.getElementById('opd-layanan').value = '';
+        document.getElementById('opd-pic').value = '';
+        document.getElementById('opd-target').value = '';
+        document.getElementById('opd-realisasi').value = 0;
+        document.getElementById('opd-username').value = '';
+        document.getElementById('opd-password').value = '123456';
+        document.getElementById('opd-status').value = 'Aktif';
+      }
+
+      const modal = document.getElementById('modal-opd');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModalOpd() {
+      const modal = document.getElementById('modal-opd');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitOpdForm(e) {
+      e.preventDefault();
+      const editIdx = parseInt(document.getElementById('opd-edit-index').value);
+      const username = document.getElementById('opd-username').value.trim().toLowerCase();
+
+      const dup = opdRetribusiList.some((o, i) => o.username.toLowerCase() === username && i !== editIdx);
+      if (dup) {
+        showToast(`Username "${username}" sudah digunakan OPD lain!`, 'error');
+        return;
+      }
+
+      const payload = {
+        kodeOpd: document.getElementById('opd-kode').value.trim(),
+        namaOpd: document.getElementById('opd-nama').value.trim(),
+        kategori: document.getElementById('opd-kategori').value,
+        layanan: document.getElementById('opd-layanan').value.trim(),
+        pic: document.getElementById('opd-pic').value.trim(),
+        targetTahunan: parseInt(document.getElementById('opd-target').value) || 0,
+        realisasiTahunan: parseInt(document.getElementById('opd-realisasi').value) || 0,
+        username,
+        password: document.getElementById('opd-password').value,
+        status: document.getElementById('opd-status').value
+      };
+
+      if (editIdx >= 0) {
+        opdRetribusiList[editIdx] = payload;
+        showToast(`Data OPD "${payload.namaOpd}" diperbarui!`, 'success');
+      } else {
+        opdRetribusiList.push(payload);
+        showToast(`OPD "${payload.namaOpd}" berhasil ditambahkan & siap digunakan untuk login!`, 'success');
+      }
+
+      closeModalOpd();
+      renderOpdRetribusi();
+      renderLoginOpdQuickButtons();
+    }
+
+    function loginAsOpdDirectly(idx) {
+      const opd = opdRetribusiList[idx];
+      if (!opd) return;
+      handleLogout();
+      fillDemoAccount(opd.username, opd.password, 'user_opd', opd.namaOpd);
+      showToast(`Kredensial "${opd.namaOpd}" (${opd.username}) telah diisi ke Form Login. Klik Masuk Sekarang!`, 'success');
+    }
+
+    // ==================== MANAJEMEN USER & HAK AKSES (SUPER ADMIN) ====================
+    function renderUsersTable() {
+      const tbody = document.getElementById('table-users-body');
+      if (!tbody) return;
+
+      const allUsersDisplay = [
+        ...systemUsers.map((u, idx) => ({ ...u, source: 'system', idx })),
+        ...opdRetribusiList.map((o, idx) => ({
+          nama: o.pic + ' (' + o.namaOpd + ')',
+          username: o.username,
+          password: o.password,
+          role: 'user_opd',
+          unit: o.namaOpd,
+          opdName: o.namaOpd,
+          status: o.status,
+          source: 'opd',
+          idx
+        }))
+      ];
+
+      tbody.innerHTML = allUsersDisplay.map(u => {
+        const meta = getRoleMeta(u.role);
+        const statusBadge = u.status === 'Aktif'
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">Aktif</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">Nonaktif</span>';
+
+        const actionBtn = u.source === 'system' && currentRole === 'super_admin'
+          ? `<button onclick="openModalUser(${u.idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition"><i class="fa-solid fa-pen"></i> Edit</button>`
+          : `<button onclick="navigate('opd_retribusi')" class="px-2.5 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-semibold text-[11px] transition">Kelola OPD</button>`;
+
+        return `
+          <tr>
+            <td class="py-3 px-4">
+              <p class="font-bold text-slate-800">${u.nama}</p>
+              <p class="text-[11px] text-slate-500">${u.unit}</p>
+            </td>
+            <td class="py-3 px-4 font-mono text-slate-700 font-semibold">${u.username}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-md font-bold text-[11px] ${meta.badgeCls}">${meta.label}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${meta.scope}</td>
+            <td class="py-3 px-4 text-center">
+              <div class="flex items-center justify-center gap-2">
+                ${statusBadge}
+                ${actionBtn}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleModalUserRoleChange() {
+      const role = document.getElementById('usr-role').value;
+      const opdBox = document.getElementById('usr-opd-box');
+      const unitBox = document.getElementById('usr-unit-box');
+      if (role === 'user_opd') {
+        opdBox.classList.remove('hidden');
+        unitBox.classList.add('hidden');
+        const sel = document.getElementById('usr-opd-name');
+        sel.innerHTML = opdRetribusiList.map(o => `<option value="${o.namaOpd}">${o.namaOpd}</option>`).join('');
+      } else {
+        opdBox.classList.add('hidden');
+        unitBox.classList.remove('hidden');
+      }
+    }
+
+    function openModalUser(editIdx = -1) {
+      if (currentRole !== 'super_admin') {
+        showToast('Akses ditolak: Hanya Super Admin yang dapat menambah atau mengedit user.', 'error');
+        return;
+      }
+
+      document.getElementById('user-edit-index').value = editIdx;
+      if (editIdx >= 0 && systemUsers[editIdx]) {
+        const u = systemUsers[editIdx];
+        document.getElementById('modal-user-title').innerText = 'Edit Pengguna & Hak Akses';
+        document.getElementById('usr-nama').value = u.nama;
+        document.getElementById('usr-username').value = u.username;
+        document.getElementById('usr-password').value = u.password;
+        document.getElementById('usr-role').value = u.role;
+        document.getElementById('usr-unit').value = u.unit;
+      } else {
+        document.getElementById('modal-user-title').innerText = 'Tambah Pengguna Baru';
+        document.getElementById('usr-nama').value = '';
+        document.getElementById('usr-username').value = '';
+        document.getElementById('usr-password').value = '123456';
+        document.getElementById('usr-role').value = 'admin';
+        document.getElementById('usr-unit').value = '';
+      }
+
+      handleModalUserRoleChange();
+      const modal = document.getElementById('modal-user');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModalUser() {
+      const modal = document.getElementById('modal-user');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitUserForm(e) {
+      e.preventDefault();
+      const editIdx = parseInt(document.getElementById('user-edit-index').value);
+      const nama = document.getElementById('usr-nama').value.trim();
+      const username = document.getElementById('usr-username').value.trim().toLowerCase();
+      const password = document.getElementById('usr-password').value;
+      const role = document.getElementById('usr-role').value;
+
+      const dupSystem = systemUsers.some((u, idx) => u.username.toLowerCase() === username && idx !== editIdx);
+      const dupOpd = opdRetribusiList.some(o => o.username.toLowerCase() === username);
+      if (dupSystem || (role !== 'user_opd' && dupOpd)) {
+        showToast(`Username "${username}" sudah digunakan! Gunakan username lain.`, 'error');
+        return;
+      }
+
+      if (role === 'user_opd') {
+        const chosenOpd = document.getElementById('usr-opd-name').value;
+        const opdObj = opdRetribusiList.find(o => o.namaOpd === chosenOpd);
+        if (opdObj) {
+          opdObj.pic = nama;
+          opdObj.username = username;
+          opdObj.password = password;
+          opdObj.status = 'Aktif';
+        }
+        renderLoginOpdQuickButtons();
+        showToast(`Akun login OPD "${chosenOpd}" (${username}) berhasil diperbarui!`, 'success');
+      } else {
+        const unit = document.getElementById('usr-unit').value.trim() || getRoleMeta(role).label;
+        const payload = { nama, username, password, role, unit, opdName: '', status: 'Aktif' };
+        if (editIdx >= 0) {
+          systemUsers[editIdx] = payload;
+          showToast(`Data user "${nama}" berhasil diperbarui!`, 'success');
+        } else {
+          systemUsers.push(payload);
+          showToast(`User baru "${nama}" (${getRoleMeta(role).label}) berhasil ditambahkan!`, 'success');
+        }
+      }
+
+      closeModalUser();
+      renderUsersTable();
+    }
+
+    // ==================== RENDER & KELOLA PENETAPAN TARGET (APBD) ====================
+    function renderTargetForm() {
+      const katFilter = document.getElementById('filter-target-kategori').value;
+      const canEdit = currentRole === 'super_admin' || currentRole === 'admin';
+
+      document.getElementById('target-readonly-banner').classList.toggle('hidden', canEdit);
+      document.getElementById('btn-auto-proporsi').classList.toggle('hidden', !canEdit);
+      document.getElementById('btn-save-targets').classList.toggle('hidden', !canEdit);
+
+      let sumThn = 0, sumBln = 0, sumHari = 0;
+      Object.keys(padDatabase).forEach(code => {
+        sumThn += padDatabase[code].target.tahunan || 0;
+        sumBln += padDatabase[code].target.bulanan || 0;
+        sumHari += padDatabase[code].target.harian || 0;
+      });
+      document.getElementById('sum-target-tahunan').innerText = formatRupiahFull(sumThn);
+      document.getElementById('sum-target-bulanan').innerText = formatRupiahFull(sumBln);
+      document.getElementById('sum-target-harian').innerText = formatRupiahFull(sumHari);
+
+      const tbody = document.getElementById('table-target-body');
+      const disabledAttr = canEdit ? '' : 'disabled';
+      const inputStyle = canEdit
+        ? 'bg-white border-slate-300 focus:ring-2 focus:ring-rose-500'
+        : 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed';
+
+      tbody.innerHTML = Object.keys(padDatabase)
+        .filter(code => katFilter === 'ALL' || padDatabase[code].kategori === katFilter)
+        .map(code => {
+          const item = padDatabase[code];
+          return `
+            <tr>
+              <td class="py-3 px-4">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.kategori}</span>
+                <p class="font-bold text-slate-800 mt-1">${item.nama}</p>
+              </td>
+              <td class="py-3 px-4 text-right">
+                <input type="number" id="tgt-thn-${code}" value="${item.target.tahunan}" min="0" ${disabledAttr}
+                  class="w-40 text-right font-mono border rounded-lg px-2.5 py-1.5 focus:outline-none ${inputStyle}">
+              </td>
+              <td class="py-3 px-4 text-right">
+                <input type="number" id="tgt-bln-${code}" value="${item.target.bulanan}" min="0" ${disabledAttr}
+                  class="w-36 text-right font-mono border rounded-lg px-2.5 py-1.5 focus:outline-none ${inputStyle}">
+              </td>
+              <td class="py-3 px-4 text-right">
+                <input type="number" id="tgt-hari-${code}" value="${item.target.harian}" min="0" ${disabledAttr}
+                  class="w-32 text-right font-mono border rounded-lg px-2.5 py-1.5 focus:outline-none ${inputStyle}">
+              </td>
+              <td class="py-3 px-4 text-right font-mono text-amber-700 font-semibold">
+                ${formatRupiahFull(item.potensi.tahunan)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function autoCalculateTargetProportions() {
+      Object.keys(padDatabase).forEach(code => {
+        const elThn = document.getElementById('tgt-thn-' + code);
+        const elBln = document.getElementById('tgt-bln-' + code);
+        const elHari = document.getElementById('tgt-hari-' + code);
+        if (elThn && elBln && elHari) {
+          const thnVal = parseInt(elThn.value) || 0;
+          elBln.value = Math.round(thnVal / 12);
+          elHari.value = ['ROKOK', 'KEKAYAAN_DIPISAHKAN'].includes(code) ? 0 : Math.round(thnVal / 250);
+        }
+      });
+      showToast('Proporsi target bulanan & harian dihitung otomatis. Klik Simpan Semua Target untuk menerapkan.', 'success');
+    }
+
+    function saveAllTargets() {
+      Object.keys(padDatabase).forEach(code => {
+        const elThn = document.getElementById('tgt-thn-' + code);
+        const elBln = document.getElementById('tgt-bln-' + code);
+        const elHari = document.getElementById('tgt-hari-' + code);
+        if (elThn) padDatabase[code].target.tahunan = parseInt(elThn.value) || 0;
+        if (elBln) padDatabase[code].target.bulanan = parseInt(elBln.value) || 0;
+        if (elHari) padDatabase[code].target.harian = parseInt(elHari.value) || 0;
+      });
+      renderTargetForm();
+      showToast('Seluruh target APBD berhasil disimpan & disinkronkan ke Dashboard!', 'success');
+    }
+
+    // ==================== MODAL INPUT REALISASI HARIAN ====================
+    function updateDynamicFormField() {
+      const code = document.getElementById('input-kode').value;
+      const isRetribusi = ['JASA_UMUM', 'JASA_USAHA', 'PERIZINAN'].includes(code);
+      const retBox = document.getElementById('retribusi-specific-fields');
+      const genBox = document.getElementById('general-specific-fields');
+
+      if (isRetribusi) {
+        retBox.classList.remove('hidden');
+        genBox.classList.add('hidden');
+        const layananSelect = document.getElementById('ret-layanan');
+        const optionsMap = {
+          JASA_UMUM: ['Pelayanan Kesehatan (RSUD/Labkes)', 'Pelayanan Kebersihan / Persampahan', 'Parkir Tepi Jalan Umum', 'Pelayanan Pasar'],
+          JASA_USAHA: ['Sewa Gedung / Aset Daerah', 'Tempat Pelelangan Ikan (TPI)', 'Terminal Angkutan', 'Tempat Rekreasi & Olahraga'],
+          PERIZINAN: ['Persetujuan Bangunan Gedung (PBG)', 'Penggunaan Tenaga Kerja Asing (PTKA)']
+        };
+        layananSelect.innerHTML = (optionsMap[code] || []).map(l => `<option value="${l}">${l}</option>`).join('');
+      } else {
+        retBox.classList.add('hidden');
+        genBox.classList.remove('hidden');
+        const item = padDatabase[code];
+        if (item) {
+          document.getElementById('lbl-subjek').innerText = item.labelSubjek + ' *';
+          document.getElementById('lbl-param').innerText = item.labelParam + ' *';
+        }
+      }
+    }
+
+    function openModalEntry(defaultCode = null) {
+      if (currentRole === 'pimpinan') return;
+      document.getElementById('input-tanggal').value = new Date().toISOString().split('T')[0];
+      const select = document.getElementById('input-kode');
+
+      Array.from(select.options).forEach(opt => {
+        if (currentRole === 'user_samsat') {
+          opt.hidden = !['PKB', 'BBNKB'].includes(opt.value);
+        } else if (currentRole === 'user_opd') {
+          opt.hidden = !['JASA_UMUM', 'JASA_USAHA', 'PERIZINAN'].includes(opt.value);
+        } else {
+          opt.hidden = false;
+        }
+      });
+
+      if (defaultCode) {
+        select.value = defaultCode;
+      } else if (currentRole === 'user_opd' && currentLoggedOpd) {
+        select.value = currentLoggedOpd.kategori || 'JASA_UMUM';
+      } else if (currentRole === 'user_samsat') {
+        select.value = 'PKB';
+      } else {
+        select.value = 'PKB';
+      }
+
+      populateRetribusiOpdDropdown();
+      updateDynamicFormField();
+      const modal = document.getElementById('modal-entry');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModalEntry() {
+      const modal = document.getElementById('modal-entry');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitEntryData(e) {
+      e.preventDefault();
+      const code = document.getElementById('input-kode').value;
+      const isRetribusi = ['JASA_UMUM', 'JASA_USAHA', 'PERIZINAN'].includes(code);
+      const tgl = document.getElementById('input-tanggal').value;
+      const bukti = document.getElementById('input-bukti').value.trim();
+      const pokok = parseInt(document.getElementById('input-pokok').value) || 0;
+      const denda = parseInt(document.getElementById('input-denda').value) || 0;
+      const total = pokok + denda;
+
+      let subjek = '';
+      let param = '';
+      if (isRetribusi) {
+        subjek = document.getElementById('ret-opd').value;
+        const layanan = document.getElementById('ret-layanan').value;
+        const kanal = document.getElementById('ret-kanal').value;
+        const vol = document.getElementById('ret-volume').value.trim() || '1 Setoran';
+        param = `${layanan} (${vol} • ${kanal})`;
+
+        const opdObj = opdRetribusiList.find(o => o.namaOpd === subjek);
+        if (opdObj) opdObj.realisasiTahunan += total;
+      } else {
+        subjek = document.getElementById('input-subjek').value.trim() || 'Wajib Pajak Umum';
+        param = document.getElementById('input-param').value.trim() || '-';
+      }
+
+      padDatabase[code].realisasi.harian += total;
+      padDatabase[code].realisasi.bulanan += total;
+      padDatabase[code].realisasi.tahunan += total;
+      padDatabase[code].transaksi.unshift({ tgl, bukti, subjek, param, pokok, denda });
+
+      if (code === 'PKB' && kepatuhanPKBList.length > 0) {
+        kepatuhanPKBList[0].unitPatuh = Math.min(kepatuhanPKBList[0].totalUnit, kepatuhanPKBList[0].unitPatuh + 1);
+      }
+
+      closeModalEntry();
+      showToast(`Realisasi ${formatRupiahFull(total)} berhasil ditambahkan ke ${padDatabase[code].nama}!`, 'success');
+
+      if (currentView === 'dashboard') {
+        renderDashboard();
+      } else {
+        renderDetail(code);
+      }
+    }
+
+    // ==================== INISIALISASI AWAL ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLoginOpdQuickButtons();
+    });
+  </script>
+</body>
+</html>
