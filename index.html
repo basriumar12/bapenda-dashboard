@@ -206,32 +206,6 @@
             <span>Masuk Sekarang</span>
           </button>
         </form>
-
-        <!-- Akun Demo Cepat -->
-        <div class="mt-5 pt-4 border-t border-slate-100">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
-            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Akun Demo Cepat (Klik untuk mengisi):
-          </p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button type="button" onclick="fillDemoAccount('super.admin', '123456', 'super_admin')" class="p-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-left transition">
-              <p class="text-[11px] font-bold text-purple-800">Super Admin</p>
-              <p class="text-[10px] text-purple-600 truncate font-mono">super.admin</p>
-            </button>
-            <button type="button" onclick="fillDemoAccount('admin.bapenda', '123456', 'admin')" class="p-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition">
-              <p class="text-[11px] font-bold text-indigo-800">Admin</p>
-              <p class="text-[10px] text-indigo-600 truncate font-mono">admin.bapenda</p>
-            </button>
-            <button type="button" onclick="fillDemoAccount('op.samsat01', '123456', 'user_samsat')" class="p-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition">
-              <p class="text-[11px] font-bold text-emerald-800">User Samsat</p>
-              <p class="text-[10px] text-emerald-600 truncate font-mono">op.samsat01</p>
-            </button>
-            <button type="button" onclick="fillDemoAccount('opd.dinkes', '123456', 'user_opd', 'Dinas Kesehatan / RSUD Provinsi')" class="p-2 rounded-xl border border-cyan-200 bg-cyan-50/70 hover:bg-cyan-100 text-left transition">
-              <p class="text-[11px] font-bold text-cyan-800">User OPD</p>
-              <p class="text-[10px] text-cyan-600 truncate font-mono">opd.dinkes</p>
-            </button>
-          </div>
-          <div class="mt-2.5 flex flex-wrap items-center gap-1.5" id="login-opd-quick-list"></div>
-        </div>
       </div>
 
     </div>
@@ -1993,7 +1967,7 @@
       toggleMobileSidebar(false);
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
-      renderLoginOpdQuickButtons();
+      populateLoginOpdDropdown();
       showToast('Anda telah keluar dari sesi aplikasi.', 'success');
     }
 
@@ -2516,21 +2490,6 @@
     }
 
     // ==================== RENDER & KELOLA DATA OPD PENGAMPU RETRIBUSI ====================
-    function renderLoginOpdQuickButtons() {
-      const container = document.getElementById('login-opd-quick-list');
-      if (!container) return;
-      const aktifOpds = opdRetribusiList.filter(o => o.status === 'Aktif');
-      container.innerHTML = `<span class="text-[10px] text-slate-400 font-medium mr-1">Akun OPD:</span>` +
-        aktifOpds.map(o => `
-          <button type="button" onclick="fillDemoAccount('${o.username}', '${o.password}', 'user_opd', '${o.namaOpd.replace(/'/g, "\\'")}')"
-            class="px-2 py-0.5 rounded bg-slate-100 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 border border-slate-200 text-[10px] font-mono transition"
-            title="Login sebagai ${o.namaOpd}">
-            ${o.username}
-          </button>
-        `).join('');
-      populateLoginOpdDropdown();
-    }
-
     function populateRetribusiOpdDropdown() {
       const select = document.getElementById('ret-opd');
       if (!select) return;
@@ -2673,7 +2632,7 @@
 
       closeModalOpd();
       renderOpdRetribusi();
-      renderLoginOpdQuickButtons();
+      populateLoginOpdDropdown();
     }
 
     function loginAsOpdDirectly(idx) {
@@ -2811,7 +2770,7 @@
           opdObj.password = password;
           opdObj.status = 'Aktif';
         }
-        renderLoginOpdQuickButtons();
+        populateLoginOpdDropdown();
         showToast(`Akun login OPD "${chosenOpd}" (${username}) berhasil diperbarui!`, 'success');
       } else {
         const unit = document.getElementById('usr-unit').value.trim() || getRoleMeta(role).label;
@@ -3024,7 +2983,7 @@
 
     // ==================== INISIALISASI AWAL ====================
     window.addEventListener('DOMContentLoaded', () => {
-      renderLoginOpdQuickButtons();
+      populateLoginOpdDropdown();
     });
   </script>
 </body>
